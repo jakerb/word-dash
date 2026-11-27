@@ -309,10 +309,17 @@ const MAX_LEN=12;
 const Words=(()=>{
   const WEEK=7*864e5;
   let pools=null;const checked=new Map();
+  // Datamuse's CDN caches each URL for a day along with the Access-Control-Allow-Origin of
+  // whichever site asked first, and doesn't vary by origin. Adding our host to the URL gives each
+  // site its own cached copy; if a request is still blocked, retry once with a cache-busting URL.
+  const dm=params=>'https://api.datamuse.com/words?'+new URLSearchParams({...params,origin:location.host||'local'});
   async function getJSON(url,ms=9000){
-    const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
-    try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(!Array.isArray(j))throw Error('Invalid reply');return j;}
-    finally{clearTimeout(t);}
+    for(let attempt=0;;attempt++){
+      const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+      try{const r=await fetch(attempt?url+'&nocache='+Date.now().toString(36):url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(!Array.isArray(j))throw Error('Invalid reply');return j;}
+      catch(err){if(attempt||err.name==='AbortError')throw err;}
+      finally{clearTimeout(t);}
+    }
   }
   function parse(list,n){
     const seen=new Set(),out=[];
@@ -332,7 +339,7 @@ const Words=(()=>{
   async function fetchLength(n){
     let err;
     for(const [max,ms] of [[1000,10000],[500,8000]]){
-      try{return parse(await getJSON('https://api.datamuse.com/words?'+new URLSearchParams({sp:'?'.repeat(n),md:'fp',max:String(max)}),ms),n);}
+      try{return parse(await getJSON(dm({sp:'?'.repeat(n),md:'fp',max:String(max)}),ms),n);}
       catch(e){err=e;}
     }
     throw err;

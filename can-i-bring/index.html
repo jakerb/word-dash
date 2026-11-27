@@ -399,10 +399,17 @@ const Words=(()=>{
   const WEEK=7*864e5;
   let base=null;const queries=new Map();
   const dict=new Map(Object.entries(readJSON(KEYS.dict,{})));
+  // Datamuse's CDN caches each URL for a day along with the Access-Control-Allow-Origin of
+  // whichever site asked first, and doesn't vary by origin. Adding our host to the URL gives each
+  // site its own cached copy; if a request is still blocked, retry once with a cache-busting URL.
+  const dm=params=>'https://api.datamuse.com/words?'+new URLSearchParams({...params,origin:location.host||'local'});
   async function getJSON(url,ms=9000){
-    const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
-    try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(!Array.isArray(j))throw Error('Invalid reply');return j;}
-    finally{clearTimeout(t);}
+    for(let attempt=0;;attempt++){
+      const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+      try{const r=await fetch(attempt?url+'&nocache='+Date.now().toString(36):url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(!Array.isArray(j))throw Error('Invalid reply');return j;}
+      catch(err){if(attempt||err.name==='AbortError')throw err;}
+      finally{clearTimeout(t);}
+    }
   }
   // Compact entries: [word, frequency, flags] where flags bit 1 = real common word, bit 2 = good example
 // (a familiar word whose main meaning is a noun — something you could bring to a party).
@@ -424,7 +431,7 @@ const Words=(()=>{
     const cached=readJSON(KEYS.pool,null);
     if(cached&&Date.now()-cached.at<WEEK){base=cached.list;return base;}
     const lengths=[3,4,5,6,7,8,9,10];let done=0;
-    const res=await Promise.allSettled(lengths.map(n=>getJSON('https://api.datamuse.com/words?'+new URLSearchParams({sp:'?'.repeat(n),md:'fp',max:'1000'}),12000).finally(()=>onProgress?.(++done/lengths.length))));
+    const res=await Promise.allSettled(lengths.map(n=>getJSON(dm({sp:'?'.repeat(n),md:'fp',max:'1000'}),12000).finally(()=>onProgress?.(++done/lengths.length))));
     const list=res.flatMap(r=>r.status==='fulfilled'?parse(r.value):[]);
     if(list.filter(e=>e[2]&2).length<300){
       if(cached?.list){base=cached.list;return base;}
@@ -435,7 +442,7 @@ const Words=(()=>{
   }
   async function query(pattern){
     if(queries.has(pattern))return queries.get(pattern);
-    try{const list=parse(await getJSON('https://api.datamuse.com/words?'+new URLSearchParams({sp:pattern,md:'fp',max:'1000'}),8000));queries.set(pattern,list);return list;}
+    try{const list=parse(await getJSON(dm({sp:pattern,md:'fp',max:'1000'}),8000));queries.set(pattern,list);return list;}
     catch(_){return [];}
   }
   const known=w=>base?.find(e=>e[0]===w);
