@@ -52,6 +52,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offse
 
 /* Play screen */
 .play{width:min(560px,100%);display:flex;flex-direction:column;gap:10px;align-self:stretch;justify-content:center}
+/* While playing, the page is locked to the viewport: the keyboard stays at the bottom and the
+   rules list shrinks (and scrolls if it must) so long rule sets never push the keyboard off screen. */
+body.playing{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+body.playing .stage{min-height:0;align-items:stretch;padding-top:2px}
+body.playing .play{min-height:0;justify-content:flex-start}
+body.playing .panel{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+body.playing .reqs{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px;margin:-2px;-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}
+body.playing .reqs.fits{-webkit-mask-image:none;mask-image:none}
+body.playing .field,body.playing .status,body.playing .kb,body.playing .hud,body.playing .bar{flex:none}
+body.playing .kb{margin-top:auto}
 .hud{display:flex;gap:8px;justify-content:space-between}
 .stat{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:7px 10px;text-align:center}
 .stat small{display:block;font-size:10px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
@@ -73,8 +83,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offse
 .req.ok .ic{background:var(--green);color:#0c321d}
 .req.bad{background:#49292e;border-color:#a14e5a;color:#ffd7da}
 .req.bad .ic{background:var(--red);color:#38121a}
-.req.pop{animation:pop .25s}
-@keyframes pop{50%{transform:scale(1.025)}}
+.req.pop .ic{animation:pop .25s}
+@keyframes pop{50%{transform:scale(1.3)}}
 
 .field{display:flex;align-items:center;gap:6px;justify-content:center;min-height:62px;padding:8px;border-radius:16px;background:#0f1428;border:1px solid #2d3653;flex-wrap:nowrap;overflow:hidden}
 .field.shake{animation:shake .45s}
@@ -127,13 +137,28 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offse
   .guide-buttons{width:100%}
   .guide-back,.guide-next{flex:1;min-width:0}
   .home-label{display:none}
+  body.playing .help-label{display:none}
   .key{min-height:46px;font-size:15px}
-  .req{font-size:13px;padding:7px 10px}
+  .play{gap:7px}
+  .stat{padding:4px 8px;border-radius:12px;display:flex;align-items:baseline;justify-content:center;gap:6px}
+  .stat small{font-size:9px;letter-spacing:1px}
+  .stat b{font-size:18px}
+  .panel{padding:10px 10px 10px;border-radius:16px}
+  .panel h2{font-size:14px;margin:0 0 7px}
+  .reqs{gap:4px}
+  .req{font-size:13px;padding:5px 9px;gap:8px;border-radius:9px;line-height:1.25}
+  .req .ic{width:19px;height:19px;font-size:11px}
+  .field{min-height:52px;padding:6px}
+  .tile{--s:min(40px,calc((100vw - 80px) / var(--n,6)))}
+  .status{min-height:18px;font-size:13px}
 }
 @media(max-height:700px){
-  .key{min-height:42px}
-  .req{padding:6px 10px}
-  .stat b{font-size:19px}
+  .key{min-height:40px}
+  .kb{gap:5px}
+  .req{padding:4px 9px}
+  .stat b{font-size:17px}
+  .top{padding-bottom:4px}
+  .chip-btn{min-height:34px;padding:5px 10px}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
 </style>
@@ -143,7 +168,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offse
   <a class="home" href="../" aria-label="All games">← <span class="home-label">Games</span></a>
   <div class="brand" aria-label="Password">Pass<span>word</span></div>
   <div class="top-actions">
-    <button class="chip-btn" id="helpBtn" type="button">❔ How to play</button>
+    <button class="chip-btn" id="helpBtn" type="button" aria-label="How to play">❔<span class="help-label"> How to play</span></button>
     <button class="chip-btn" id="quitBtn" type="button" hidden>End game</button>
   </div>
 </header>
@@ -209,10 +234,10 @@ const MAKERS={
   starts:{min:1,w:3,make:(w,used)=>used.has(w[0])?null:({group:'first',reveals:[w[0]],text:`Must start with ${w[0].toUpperCase()}`,test:x=>x[0]===w[0]})},
   ends:{min:1,w:3,make:(w,used)=>used.has(w.at(-1))?null:({group:'last',reveals:[w.at(-1)],text:`Must end with ${w.at(-1).toUpperCase()}`,test:x=>x.at(-1)===w.at(-1)})},
   contains:{min:1,w:4,make:(w,used)=>{const opts=[...new Set(w)].filter(c=>!used.has(c));if(!opts.length)return null;const c=rnd(opts);return {group:'has-'+c,reveals:[c],text:`Must contain ${AN(c)}`,test:x=>x.includes(c)};}},
-  vowels:{min:2,w:2,make:w=>{const k=vowelCount(w);return {group:'vowels',reveals:[],text:k===0?'Must not contain any vowels (A E I O U)':`Must contain exactly ${k} vowel${k===1?'':'s'} (A E I O U)`,test:x=>vowelCount(x)===k};}},
+  vowels:{min:2,w:2,make:w=>{const k=vowelCount(w);return {group:'vowels',reveals:[],text:k===0?'Must have no vowels (AEIOU)':`Must have exactly ${k} vowel${k===1?'':'s'} (AEIOU)`,test:x=>vowelCount(x)===k};}},
   pair:{min:3,w:2,make:(w,used)=>{if(w.length<4)return null;const opts=[];for(let i=0;i<w.length-1;i++){if(!used.has(w[i])||!used.has(w[i+1]))opts.push(w.slice(i,i+2));}if(!opts.length)return null;const p=rnd(opts);return {group:'pair',reveals:[...p],text:`Must contain “${p.toUpperCase()}” together`,test:x=>x.includes(p)};}},
   pos:{min:3,w:2,make:(w,used)=>{if(w.length<4)return null;const opts=[];for(let i=1;i<w.length-1;i++)if(!used.has(w[i]))opts.push(i);if(!opts.length)return null;const i=rnd(opts),c=w[i];return {group:'pos-'+i,reveals:[c],text:`${ORD(i+1)} letter must be ${c.toUpperCase()}`,test:x=>x[i]===c};}},
-  double:{min:3,w:2,make:w=>/(.)\1/.test(w)?{group:'double',reveals:[],text:'Must contain a double letter (like OO or LL)',test:x=>/(.)\1/.test(x)}:null},
+  double:{min:3,w:2,make:w=>/(.)\1/.test(w)?{group:'double',reveals:[],text:'Must have a double letter (like OO)',test:x=>/(.)\1/.test(x)}:null},
   startVowel:{min:4,w:1,make:w=>VOWELS.includes(w[0])?{group:'first',reveals:[],text:'Must start with a vowel',test:x=>VOWELS.includes(x[0])}:{group:'first',reveals:[],text:'Must start with a consonant',test:x=>!!x[0]&&!VOWELS.includes(x[0])}},
   endVowel:{min:5,w:1,make:w=>VOWELS.includes(w.at(-1))?{group:'last',reveals:[],text:'Must end with a vowel',test:x=>VOWELS.includes(x.at(-1))}:null},
   without:{min:4,w:2,make:(w,used)=>{const opts=[...'eaoitnsrlhdcu'].filter(c=>!w.includes(c)&&!used.has(c));if(!opts.length)return null;const c=rnd(opts.slice(0,5));return {group:'not-'+c,reveals:[],negative:true,text:`Must not contain the letter ${c.toUpperCase()}`,test:x=>!x.includes(c)};}},
@@ -221,7 +246,7 @@ const MAKERS={
 };
 
 function lengthRule(n){return {group:'length',text:`Must be ${n} letters`,test:x=>x.length===n};}
-function reuseRule(used){return {group:'reuse',negative:true,text:'Must not be a password you’ve already used',test:x=>!used.has(x)};}
+function reuseRule(used){return {group:'reuse',negative:true,text:'Can’t be a password you’ve used',test:x=>!used.has(x)};}
 
 // One attempt at a rule set for a target word.
 function buildRules(word,level){
@@ -349,7 +374,10 @@ let game=null;      // {level, used:Set, set:[], round, input, deadline, remaini
 let pools={},timerRAF=0,best=readJSON(KEYS.best,0);
 let recentTargets=new Set(readJSON(KEYS.recent,[]));
 
-function render(html){$('stage').innerHTML=html;}
+function render(html){document.body.classList.remove('playing');$('stage').innerHTML=html;}
+// Hide the fade at the bottom of the rules list when every rule is already visible.
+function fitRules(){const l=$('reqs');if(l)l.classList.toggle('fits',l.scrollHeight<=l.clientHeight+1);}
+window.addEventListener('resize',fitRules);
 
 function showStart(){
   stopTimer();game=null;$('quitBtn').hidden=true;
@@ -419,6 +447,7 @@ function renderPlay(){
       ${['qwertyuiop','asdfghjkl','zxcvbnm'].map((row,i)=>`<div class="kb-row">${i===2?'<button class="key wide enter" type="button" data-k="Enter">Enter</button>':''}${[...row].map(c=>`<button class="key" type="button" data-k="${c}">${c}</button>`).join('')}${i===2?'<button class="key wide" type="button" data-k="Backspace" aria-label="Delete">⌫</button>':''}</div>`).join('')}
     </div>
   </section>`);
+  document.body.classList.add('playing');fitRules();
   $('kb').addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k)press(k.dataset.k);});
   drawInput();updateRules();
 }
@@ -476,6 +505,7 @@ async function submit(){
 function reject(failed,message){
   const g=game;g.failed=failed;g.busy=true;
   updateRules();setStatus(message,'bad');
+  const first=[...failed][0];if(first!==undefined)$('reqs')?.children[first]?.scrollIntoView({block:'nearest',behavior:'smooth'});
   const f=$('field');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake','bad');
   navigator.vibrate?.(120);
   setTimeout(()=>{

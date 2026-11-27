@@ -84,7 +84,7 @@ A single-player, levelled word puzzle. Each level asks you to set a password tha
 1. Each level lists requirements, for example **Must be 3 letters**, **Must contain an O** and **Must end with G**. Any real English word that meets them all counts (DOG, LOG, FOG…). First-time players see a three-step **How to play** guide, which can be reopened with **❔ How to play**.
 2. Requirements switch from ✗ to a green ✓ as you type.
 3. Press **Enter** to submit. If a requirement isn't met, the letter tiles turn red, the password shakes with **Password requirement not set**, the missed requirements turn red and the input clears. Words that aren't real are also rejected.
-4. Each password must be unique: from level 2 there's a **Must not be a password you've already used** requirement.
+4. Each password must be unique: from level 2 there's a **Can't be a password you've used** requirement.
 5. Setting a password takes you up a level and resets the clock. Level 1 gives 60 seconds and each level after gives 2.5 seconds less, down to a minimum of 20. Words get longer (3 up to 9 letters) and the rules get harder: letter positions, letter pairs, vowel counts, double letters, banned letters and exact letter counts.
 6. When the clock runs out the game ends. You see how many passwords you set, one word that would have worked, and your best score.
 
