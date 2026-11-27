@@ -7,6 +7,7 @@
 | Word Dash | `word-dash/` | https://word-dash.site/word-dash/ |
 | Reverse | `reverse/` | https://word-dash.site/reverse/ |
 | Password | `password/` | https://word-dash.site/password/ |
+| Can I Bring? | `can-i-bring/` | https://word-dash.site/can-i-bring/ |
 
 To add a game: create a new subfolder with its own `index.html` (use relative paths), then add a card for it to the list in the root `index.html`. If the game uses a service worker, register it with a scope limited to its folder and give its caches a unique name prefix.
 
@@ -95,3 +96,33 @@ A single-player, levelled word puzzle. Each level asks you to set a password tha
 - Recent target words are remembered so they don't repeat across games. The best score is saved in `localStorage`.
 - The timer pauses while the tab is hidden or the How to play guide is open.
 - Works with the on-screen keyboard or a physical keyboard.
+
+---
+
+## Can I Bring?
+
+A single-player deduction game: "I'm having a party, but there's a secret rule about what you can bring. Can you figure it out?" The full brief is in `docs/can-i-bring-specification.md` (outside the site folder). This is Phase 1, built in the same single-file style as the other games.
+
+1. Pick a difficulty: **Easy**, **Normal**, **Hard** or **Expert**. First-time players see a four-step **How to play** guide, which can be reopened with **❔**.
+2. Each round starts with one **Invited** and one **Not Invited** word.
+3. Type a word after **Can I bring...** and press **Ask** (or Enter). It goes into the Invited or Not Invited column. You can ask about as many words as you like. Made-up words, repeats and connection problems don't count.
+4. **I've solved it!** shows six words you haven't seen (three of each). Mark each one Invited or Not Invited. All six must be right; if not you only see "Not quite! Keep experimenting." and the next attempt uses six different words.
+5. **Get a hint** gives, in order: the rule's family, one more word for each column, then a specific clue. After that, each hint adds more example words.
+6. **Reveal rule** ends the round with 0 points and resets your streak. Every finished round shows the rule and why each word was in or out.
+
+**Scoring:** each round starts at 1,000 points. Each word asked costs 20, each hint 100 and each failed "I've solved it!" 150. A solve always scores at least 100. Total score, streak, best streak, rounds solved and fewest guesses are saved in `localStorage`. An unfinished round is saved too, so a refresh resumes it. Starting a new round instead counts as giving up.
+
+### Rules
+
+There are 55 rules from the brief's spelling, vowel/consonant, hidden word and alphabet/keyboard groups. Each one is a plain function in the `RULES` list near the top of the script, with its difficulty, plain-English description, hint and a short "why" note for the round summary. Vowels are A, E, I, O and U; Y counts as a consonant.
+
+A rule (with its chosen letter, number or word) is only used if the word lists give at least 12 Invited and 12 Not Invited example words. Otherwise the game picks another. In practice this switches off "every letter appears an even number of times", "no vowels", "hidden month" and palindromes, plus some hidden animal/word choices. The hidden weekday rule and Phase 2 rules (remove a letter or reverse to make another word, compound words, and noun/verb grammar rules) aren't included yet.
+
+Rules cycle through a shuffled bag per difficulty, avoid the same family twice in a row, and the last 20 rule settings and 200 example words are remembered so they don't repeat soon.
+
+### Words
+
+- **Examples come live from Datamuse.** One request per word length (3–10 letters) gives familiar words with frequency and part-of-speech data, cached in `localStorage` for a week. Examples are common words whose main meaning is a noun (things you could bring), excluding proper nouns, plurals of other examples, offensive words and grammar words like "and". Rules that need unusual letters (Z, a hidden CAT, "EE") also run a targeted spelling search.
+- **Typed words are checked with the [Free Dictionary API](https://dictionaryapi.dev/).** Datamuse returns any string you give it, so it can't tell real words from made-up ones. Common words from the cached lists are accepted instantly. A failed lookup shows "We couldn't check that word right now" and never counts as Not Invited.
+- **The six "I've solved it!" words are chosen to rule out other explanations.** The game finds every other rule that fits all the words on the board, then picks words those rules would get wrong.
+- The rule lives in the browser, so it can be found with developer tools. That's fine for casual play and streaming.

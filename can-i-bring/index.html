@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0c1022">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Can I Bring?">
+<title>Can I Bring? — Discover the secret rule</title>
+<meta name="description" content="Can I Bring?: there's a secret rule about what you can bring to the party. Ask about words, see what's invited, and work out the rule.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<style>
+:root{color-scheme:dark;--bg:#0c1022;--surface:#141a30;--surface-2:#1c2440;--border:#2d3653;--muted:#a2abc8;--text:#f5f6ff;--lime:#c0f96a;--green:#5bea9a;--yellow:#ffd36b;--red:#ff777d;--purple:#988bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse 55% 38% at 82% 5%,rgba(99,72,180,.18),transparent 75%),radial-gradient(ellipse 45% 38% at 0% 70%,rgba(80,191,141,.08),transparent 75%),var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;display:flex;flex-direction:column}
+button,input{font:inherit;touch-action:manipulation}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));width:min(900px,100%);margin:0 auto}
+.home{color:var(--muted);text-decoration:none;font-weight:800;font-size:14px;white-space:nowrap}
+.home:hover{color:var(--lime)}
+.brand{font-weight:1000;font-size:clamp(20px,3vw,26px);letter-spacing:-1px;white-space:nowrap}
+.brand span{color:var(--lime)}
+.top-actions{display:flex;gap:8px}
+.chip-btn{border:1px solid #47526e;background:#252d48;border-radius:12px;color:var(--text);font-weight:850;font-size:13px;min-height:38px;padding:7px 12px;white-space:nowrap}
+
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:6px max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.card{width:min(560px,100%);background:var(--surface);border:1px solid var(--border);border-radius:24px;box-shadow:0 20px 70px rgba(0,0,0,.28);padding:clamp(20px,4vw,32px);text-align:center}
+.kicker{font-size:11px;color:var(--lime);font-weight:900;letter-spacing:1.8px;text-transform:uppercase;margin:0 0 10px}
+.card h1{font-size:clamp(28px,5vw,40px);letter-spacing:-1px;line-height:1.08;margin:0 0 10px}
+.lead{color:var(--muted);font-size:clamp(14px,2vw,16px);line-height:1.5;margin:0 0 18px}
+.lead strong{color:var(--text)}
+.btn{display:block;width:100%;border:0;border-radius:16px;min-height:56px;padding:14px 18px;font-weight:950;font-size:17px;background:var(--lime);color:#17200e;margin-top:10px}
+.btn:hover:not(:disabled){filter:brightness(1.06)}
+.btn:active:not(:disabled){transform:scale(.985)}
+.btn.secondary{background:#252d48;color:var(--text);border:1px solid #47526e}
+.btn.purple{background:var(--purple);color:#17142a}
+.link{background:none;border:0;color:#c9d2eb;text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:750;padding:12px 6px 2px}
+.link:hover{color:var(--lime)}
+.msg{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4;margin:12px 0 0;text-align:left}
+.msg.error{background:#49292e;color:#ffd7da;border:1px solid #805064}
+.spinner{width:34px;height:34px;border-radius:50%;border:4px solid #34405d;border-top-color:var(--lime);animation:spin .9s linear infinite;margin:6px auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.source{color:#7d88a8;font-size:12px;margin:16px 0 0}
+.source a{color:inherit}
+
+/* Start screen */
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
+.mini div{border-radius:14px;padding:10px;font-weight:950;font-size:20px;text-transform:capitalize}
+.mini small{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:900;margin-bottom:4px}
+.mini .yes{background:#183d31;border:1px solid #2f7357;color:#c9fbe0}
+.mini .no{background:#3a2027;border:1px solid #805064;color:#ffd7da}
+.diffs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 6px}
+.diff{border:1px solid #47526e;background:#252d48;color:var(--text);border-radius:12px;min-height:44px;font-weight:900;font-size:14px;padding:6px}
+.diff[aria-pressed="true"]{background:var(--lime);color:#17200e;border-color:var(--lime)}
+.diff-desc{color:var(--muted);font-size:13px;min-height:36px;margin:4px 0 4px;line-height:1.4}
+.label{font-size:11px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin:0 0 8px;text-align:left}
+.pills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0 0}
+.pill{font-size:12px;font-weight:850;padding:6px 10px;border-radius:999px;background:#1c2440;border:1px solid #34405b;color:#d3dcf8}
+.pill b{color:var(--lime)}
+
+/* Play screen */
+.play{width:min(640px,100%);display:flex;flex-direction:column;gap:8px;align-self:stretch}
+.hud{display:flex;gap:6px}
+.stat{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:5px 8px;text-align:center;min-width:0}
+.stat small{display:block;font-size:10px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.stat b{font-size:20px;font-weight:1000;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.stat.points b{color:var(--lime)}
+.intro{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);font-weight:750;line-height:1.3}
+.intro b{color:var(--text)}
+.badge{flex:none;font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:#262448;border:1px solid #4a4380;color:#d8d3ff}
+.hints{background:#262448;border:1px solid #4a4380;border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.4;color:#e4e0ff;display:grid;gap:3px}
+.board{flex:1 1 0;min-height:110px;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--border);border-radius:18px;display:grid;grid-template-columns:1fr 1fr;align-items:start}
+.col{min-width:0}
+.col+.col{border-left:1px solid var(--border)}
+.col h2{position:sticky;top:0;z-index:1;margin:0;padding:10px 12px;font-size:13px;font-weight:950;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--surface);border-bottom:1px solid var(--border)}
+.col.yes h2{color:var(--green)}
+.col.no h2{color:var(--red)}
+.col h2 span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.words{list-style:none;margin:0;padding:8px;display:grid;gap:6px}
+.word{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:8px 10px;border-radius:11px;font-size:clamp(17px,4.6vw,22px);font-weight:950;letter-spacing:-.3px;text-transform:capitalize;line-height:1.15;word-break:break-word}
+.word i{flex:none;font-style:normal;font-size:13px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
+.yes .word{background:#183d31;border:1px solid #2f7357;color:#e3fff0}
+.yes .word i{background:var(--green);color:#0c321d}
+.no .word{background:#3a2027;border:1px solid #6d3e4a;color:#ffe3e5}
+.no .word i{background:var(--red);color:#38121a}
+.word span{flex:1;min-width:0}
+.word small{flex-basis:100%;padding-left:28px;font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase;opacity:.7;margin-top:1px}
+.word.new{animation:arrive .5s ease-out}
+@keyframes arrive{0%{transform:translateY(-8px) scale(.94);opacity:0;box-shadow:0 0 0 0 rgba(192,249,106,.6)}60%{opacity:1;box-shadow:0 0 0 6px rgba(192,249,106,0)}100%{transform:none}}
+.status{min-height:20px;text-align:center;font-weight:900;font-size:15px;color:var(--muted)}
+.status.yes{color:var(--green)}
+.status.no{color:var(--red)}
+.status.warn{color:var(--yellow)}
+.ask label{display:block;font-size:13px;font-weight:950;color:var(--lime);letter-spacing:.3px;margin:0 0 5px}
+.ask-row{display:flex;gap:8px}
+.ask input{flex:1;min-width:0;min-height:52px;border-radius:14px;border:1px solid #3b4766;background:#0f1428;color:var(--text);padding:10px 14px;font-size:18px;font-weight:800}
+.ask input::placeholder{color:#66718f;font-weight:700}
+.ask button{flex:none;border:0;border-radius:14px;min-height:52px;min-width:84px;padding:0 18px;background:var(--lime);color:#17200e;font-weight:950;font-size:17px}
+.actions{display:grid;gap:7px}
+.actions .btn{margin:0;min-height:50px}
+.actions .row{display:flex;gap:7px}
+.actions .row .btn{flex:1;min-height:44px;font-size:15px}
+.actions small{font-weight:800;opacity:.75}
+
+/* Lock the play screen to the visible viewport so the input and buttons stay on screen
+   (including when the phone keyboard opens). The word board takes the space left over and scrolls. */
+body.playing{height:var(--app-h,100dvh);min-height:0;overflow:hidden}
+body.playing .stage{min-height:0;align-items:stretch;padding-top:2px}
+body.playing .play{min-height:0}
+body.playing .hud,body.playing .intro,body.playing .hints,body.playing .status,body.playing .ask,body.playing .actions{flex:none}
+body.kb-open .top,body.kb-open .hud,body.kb-open .intro,body.kb-open .actions{display:none}
+body.kb-open .stage{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:8px}
+
+/* End of round */
+.rule-box{font-size:clamp(18px,3.4vw,22px);font-weight:950;line-height:1.3;letter-spacing:-.3px;background:#1c2440;border:2px solid var(--lime);border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.award{font-size:56px;font-weight:1000;letter-spacing:-2px;line-height:1;color:var(--lime);margin:4px 0}
+.why{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px;text-align:left}
+.why h3{font-size:11px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 6px}
+.why .yes h3{color:var(--green)}.why .no h3{color:var(--red)}
+.why ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:240px;overflow:auto}
+.why li{font-size:13px;line-height:1.3;padding:6px 8px;border-radius:9px;background:#1c2440;border:1px solid #34405b}
+.why li b{text-transform:capitalize;display:block;font-size:14px}
+.why li span{color:var(--muted);font-size:12px}
+
+/* Dialogs — same look as the other games. */
+.guide{position:fixed;inset:0;margin:auto;border:1px solid #485477;border-radius:24px;background:#141b32;color:#f5f6ff;box-shadow:0 28px 90px #0009;width:min(570px,calc(100vw - 24px));max-height:calc(100dvh - 26px);padding:0;overflow:auto;overscroll-behavior:contain}
+.guide::backdrop{background:rgba(6,10,24,.84);backdrop-filter:blur(7px)}
+.guide-inner{padding:clamp(17px,3vw,30px)}
+.guide-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.guide-kicker{font-size:11px;font-weight:900;letter-spacing:1.8px;text-transform:uppercase;color:var(--lime)}
+.guide-step{font-size:11px;color:#aebbdc;border:1px solid #3c4869;border-radius:50px;padding:6px 10px;white-space:nowrap}
+.guide-progress{display:flex;gap:6px;margin:12px 0 17px}
+.guide-progress span{height:5px;flex:1;border-radius:8px;background:#34405d}
+.guide-progress span.active{background:var(--lime)}
+.guide-title{font-size:clamp(25px,4vw,34px);line-height:1.05;font-weight:950;letter-spacing:-1.25px;margin:0 0 9px;outline:none}
+.guide-lead{color:#c4cde6;line-height:1.45;margin:0 0 10px;font-size:clamp(13px,1.6vw,16px)}
+.guide-feature{border:1px solid #34425f;background:#1c2642;border-radius:14px;padding:14px;margin:12px 0}
+.guide-feature h3{font-size:12px;font-weight:950;letter-spacing:1px;color:#dce6fb;text-transform:uppercase;margin:0 0 8px}
+.guide-feature p{margin:0;font-size:14px;line-height:1.55;color:#c7d2ed}
+.guide-feature strong{color:#fff}
+.guide-flow{display:grid;gap:6px;margin:12px 0}
+.guide-flow div{display:flex;gap:10px;align-items:center;border-radius:10px;background:#1c2642;border:1px solid #34425f;padding:9px 11px;font-size:13px;line-height:1.35;color:#c7d2ed}
+.guide-flow b{flex:none;min-width:52px;text-align:center;border-radius:8px;padding:3px 6px;background:var(--lime);color:#17200e;font-size:12px}
+.guide-flow b.minus{background:#49292e;color:#ffbabd}
+.guide-control{display:flex;align-items:center;gap:10px;border-radius:9px;padding:10px;font-size:13px;line-height:1.35;margin:7px 0}
+.guide-control b{min-width:110px}
+.guide-control.green{background:#183d31;color:#b9f8d5}.guide-control.red{background:#49292e;color:#ffbabd}
+.guide-tip{font-size:13px;line-height:1.4;color:#cdd6eb;padding:11px 13px;border-radius:9px;background:#27334f;margin:7px 0}
+.guide-tip strong{display:block;color:#fff;margin-bottom:3px}
+.guide-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;border-top:1px solid #34405d;padding-top:14px}
+.guide-note{font-size:12px;color:#aab7d6;line-height:1.4}
+.guide-buttons{display:flex;gap:9px;flex-shrink:0}
+.guide-back{border:1px solid #4a5674;color:#e0e8fb;background:#25304d;border-radius:12px;min-height:46px;padding:10px 17px;font-size:14px;font-weight:850}
+.guide-next{border:0;border-radius:12px;background:var(--lime);color:#17200e;font-size:14px;font-weight:950;min-height:46px;min-width:145px;padding:10px 18px}
+.guide-next:disabled{opacity:.45}
+.vlist{display:grid;gap:8px;margin:12px 0 0}
+.vrow{display:flex;align-items:center;gap:8px;border-radius:12px;background:#1c2642;border:1px solid #34425f;padding:8px 8px 8px 14px}
+.vrow b{flex:1;min-width:0;font-size:20px;font-weight:950;text-transform:capitalize;word-break:break-word}
+.choice{flex:none;border:1px solid #47526e;background:#252d48;color:#d3dcf8;border-radius:10px;min-height:42px;padding:6px 10px;font-weight:900;font-size:13px}
+.choice.yes[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#0c321d}
+.choice.no[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#38121a}
+
+@media(max-width:520px){
+  .guide-footer{flex-direction:column;align-items:stretch}
+  .guide-buttons{width:100%}
+  .guide-back,.guide-next{flex:1;min-width:0}
+  .home-label,.help-label{display:none}
+  .stat{padding:4px 6px;display:flex;align-items:baseline;justify-content:center;gap:5px}
+  .stat small{font-size:9px;letter-spacing:.8px}
+  .stat b{font-size:16px}
+  .col h2{padding:8px 9px;font-size:11px}
+  .words{padding:6px;gap:5px}
+  .word{padding:7px 8px;gap:0 6px}
+  .word small{padding-left:24px}
+  .word i{width:18px;height:18px;font-size:11px}
+  .diffs{grid-template-columns:repeat(2,1fr)}
+  .choice{padding:6px 8px;font-size:12px}
+  .vrow b{font-size:18px}
+}
+@media(max-height:700px){
+  .actions .btn{min-height:44px}
+  .actions .row .btn{min-height:40px}
+  .ask input,.ask button{min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="All games">← <span class="home-label">Games</span></a>
+  <div class="brand" aria-label="Can I Bring?">Can I <span>Bring?</span></div>
+  <div class="top-actions">
+    <button class="chip-btn" id="muteBtn" type="button" aria-label="Mute sounds">🔊</button>
+    <button class="chip-btn" id="helpBtn" type="button" aria-label="How to play">❔<span class="help-label"> How to play</span></button>
+  </div>
+</header>
+
+<main class="stage" id="stage"></main>
+
+<dialog id="guide" class="guide" aria-labelledby="guideTitle">
+ <div class="guide-inner">
+  <div class="guide-top">
+   <span class="guide-kicker">🎉 Can I Bring? · How to play</span>
+   <span class="guide-step" id="guideCount">STEP 1 OF 4</span>
+  </div>
+  <div class="guide-progress" id="guideProgress"><span></span><span></span><span></span><span></span></div>
+  <h2 class="guide-title" id="guideTitle" tabindex="-1"></h2>
+  <p class="guide-lead" id="guideLead"></p>
+  <div data-step="0">
+   <div class="mini" aria-label="Example"><div class="yes"><small>✓ Invited</small>Coffee</div><div class="no"><small>✕ Not Invited</small>Orange</div></div>
+   <div class="guide-feature"><h3>The secret</h3><p>Here the rule is <strong>“the word has two identical letters next to each other”</strong>, so cOFFEE can come and orange can’t. Rules are about how a word is <strong>spelled</strong>, not what it means.</p></div>
+  </div>
+  <div data-step="1">
+   <div class="guide-control green"><b>✓ Invited</b><span>“Yes, you can bring that!” The word follows the rule.</span></div>
+   <div class="guide-control red"><b>✕ Not Invited</b><span>“No, you can’t bring that.” The word breaks the rule.</span></div>
+   <div class="guide-tip"><strong>🧪 Test your ideas</strong>Try words that would prove your theory wrong, not just ones you expect to be invited.</div>
+   <div class="guide-tip"><strong>🙅 No penalty for mistakes</strong>Made-up words, repeats and connection problems don’t count as guesses.</div>
+  </div>
+  <div data-step="2">
+   <div class="guide-feature"><h3>I’ve solved it!</h3><p>You’ll get <strong>six new words</strong>. Mark each one <strong>Invited</strong> or <strong>Not Invited</strong>. Get all six right to win the round.</p></div>
+   <div class="guide-tip"><strong>🤫 No clues if you miss</strong>If any answer is wrong you’re only told “Not quite!”, and you keep experimenting. Next time you’ll get six different words.</div>
+   <div class="guide-tip"><strong>🏳️ Stuck?</strong>Reveal rule shows the answer and ends the round with no points.</div>
+  </div>
+  <div data-step="3">
+   <div class="guide-flow">
+    <div><b>1,000</b><span>Points available at the start of each round</span></div>
+    <div><b class="minus">−20</b><span>For each word you ask about</span></div>
+    <div><b class="minus">−100</b><span>For each hint</span></div>
+    <div><b class="minus">−150</b><span>For each “I’ve solved it!” that isn’t quite right</span></div>
+   </div>
+   <div class="guide-tip"><strong>🔥 Streaks</strong>Solve rounds in a row to build a streak. You always score at least 100 for a solve. Revealing the rule scores 0 and resets your streak.</div>
+   <div class="guide-tip"><strong>🎚 Difficulty</strong>Easy rules are about first and last letters and length. Expert rules get into alphabetical order and letter patterns.</div>
+  </div>
+  <div class="guide-footer">
+   <span class="guide-note" id="guideNote"></span>
+   <div class="guide-buttons">
+    <button type="button" class="guide-back" id="guideBack" hidden>← Back</button>
+    <button type="button" class="guide-next" id="guideNext">Next →</button>
+   </div>
+  </div>
+ </div>
+</dialog>
+
+<dialog id="verify" class="guide" aria-labelledby="verifyTitle">
+ <div class="guide-inner">
+  <div class="guide-top"><span class="guide-kicker">🎉 Can I Bring?</span><span class="guide-step" id="verifyCount">0 OF 6</span></div>
+  <h2 class="guide-title" id="verifyTitle" tabindex="-1" style="margin-top:12px">Think you’ve solved it?</h2>
+  <p class="guide-lead">Decide which of these words are invited.</p>
+  <div class="vlist" id="vlist"></div>
+  <div class="guide-footer">
+   <span class="guide-note">All six must be right. A miss costs 150 points.</span>
+   <div class="guide-buttons">
+    <button type="button" class="guide-back" id="verifyCancel">Not yet</button>
+    <button type="button" class="guide-next" id="verifySubmit" disabled>Submit answers</button>
+   </div>
+  </div>
+ </div>
+</dialog>
+
+<script>
+(()=>{
+'use strict';
+/* ---------- Rule catalogue ---------- */
+// Rule catalogue. Every rule is a plain predicate on a lowercase a–z word, plus copy for the
+// reveal, a hint, and optional Datamuse spelling patterns that find extra matching words.
+const VOW='aeiou',LET='abcdefghijklmnopqrstuvwxyz';
+const isV=c=>VOW.includes(c);
+const U=s=>String(s).toUpperCase();
+const cnt=(w,c)=>w.split(c).length-1;
+const vc=w=>[...w].filter(isV).length;
+const cc=w=>w.length-vc(w);
+const uniq=w=>new Set(w).size;
+const vset=w=>[...new Set([...w].filter(isV))].sort();
+const ORD=n=>n+(n===1?'st':n===2?'nd':n===3?'rd':'th');
+const TIMES=n=>n===1?'once':n===2?'twice':n===3?'three times':n+' times';
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const hidden=(w,list)=>list.find(x=>x.length<w.length&&w.includes(x));
+const NUMBERS=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+const COLOURS=['red','orange','yellow','green','blue','purple','pink','brown','black','white','grey','gray'];
+const MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
+const COMPASS=['north','south','east','west'];
+const ANIMALS=['cat','rat','ant','ape','bee','hen','owl','pig','cow','eel','ram','bat'];
+const SMALL=['car','pen','tea','arm','ear','air','art','man','end','ice','pin','ink','age','one','sun','cup','bed','map'];
+const SEQS=['ee','oo','th','ch','sh','ea','ou','ing','st','ll','ar','ck','ow','ai'];
+const ROMAN='ivxlcdm';
+const LEFT='qwertasdfgzxcvb',RIGHT='yuiophjklnm';
+const ROWS=['qwertyuiop','asdfghjkl','zxcvbnm'];
+const alpha=c=>c.charCodeAt(0)-97;
+const am=w=>[...w].filter(c=>c<='m').length;
+
+const FAMILY={
+  spelling:'This rule is about spelling.',
+  vowels:'This rule is about vowels and consonants.',
+  hidden:'This rule is about a word hidden inside the word.',
+  alphabet:'This rule is about the alphabet, letter order or the keyboard.',
+};
+const VOWEL_NOTE=' (A, E, I, O and U count as vowels; Y counts as a consonant.)';
+
+// id, fam(ily), diff(iculty), params() → random parameters, all() → every parameter set (used to
+// find competing explanations), desc(p) → the rule in plain English, test(w,p), hint(p),
+// fact(w,p) → the relevant detail about a word, query(p) → Datamuse patterns, min → shortest word.
+const RULES=[
+  // A. Spelling and letters
+  {id:'S01',fam:'spelling',diff:'easy',params:()=>({l:pick([...'abcdfghlmprstw'])}),all:()=>[...LET].map(l=>({l})),desc:p=>`The word begins with ${U(p.l)}.`,test:(w,p)=>w[0]===p.l,hint:()=>'Look closely at the first letter.',fact:w=>`starts with ${U(w[0])}`,query:p=>[p.l+'*']},
+  {id:'S02',fam:'spelling',diff:'easy',params:()=>({l:pick([...'adeghklnrsty'])}),all:()=>[...LET].map(l=>({l})),desc:p=>`The word ends with ${U(p.l)}.`,test:(w,p)=>w.at(-1)===p.l,hint:()=>'Look closely at the last letter.',fact:w=>`ends with ${U(w.at(-1))}`,query:p=>['*'+p.l]},
+  {id:'S03',fam:'spelling',diff:'easy',params:()=>({l:pick([...'bcdfghkmpvwyz'])}),all:()=>[...LET].map(l=>({l})),desc:p=>`The word contains the letter ${U(p.l)}.`,test:(w,p)=>w.includes(p.l),hint:()=>'One particular letter matters, wherever it appears.',fact:(w,p)=>w.includes(p.l)?`has ${U(p.l)}`:`no ${U(p.l)}`,query:p=>['*'+p.l+'*']},
+  {id:'S04',fam:'spelling',diff:'easy',params:()=>({l:pick([...'aeionrst'])}),all:()=>[...LET].map(l=>({l})),desc:p=>`The word does not contain the letter ${U(p.l)}.`,test:(w,p)=>!w.includes(p.l),hint:()=>'Invited words are all missing something.',fact:(w,p)=>w.includes(p.l)?`has ${U(p.l)}`:`no ${U(p.l)}`},
+  {id:'S05',fam:'spelling',diff:'easy',params:()=>({n:pick([4,5,6,7])}),all:()=>[3,4,5,6,7,8,9,10].map(n=>({n})),desc:p=>`The word has exactly ${p.n} letters.`,test:(w,p)=>w.length===p.n,hint:()=>'Count the letters.',fact:w=>`${w.length} letters`},
+  {id:'S06',fam:'spelling',diff:'easy',params:()=>({}),desc:()=>'The word has an even number of letters.',test:w=>w.length%2===0,hint:()=>'Count the letters.',fact:w=>`${w.length} letters`},
+  {id:'S07',fam:'spelling',diff:'easy',params:()=>({}),desc:()=>'The word has an odd number of letters.',test:w=>w.length%2===1,hint:()=>'Count the letters.',fact:w=>`${w.length} letters`},
+  {id:'S08',fam:'spelling',diff:'easy',params:()=>({}),desc:()=>'The word begins with a vowel.'+VOWEL_NOTE,test:w=>isV(w[0]),hint:()=>'Look closely at the first letter.',fact:w=>`starts with ${U(w[0])}`,query:()=>[...VOW].map(v=>v+'*')},
+  {id:'S09',fam:'spelling',diff:'easy',params:()=>({}),desc:()=>'The word ends with a vowel.'+VOWEL_NOTE,test:w=>isV(w.at(-1)),hint:()=>'Look closely at the last letter.',fact:w=>`ends with ${U(w.at(-1))}`,query:()=>['*a','*i','*o','*u']},
+  {id:'S10',fam:'spelling',diff:'normal',params:()=>({}),desc:()=>'The word begins and ends with the same letter.',test:w=>w[0]===w.at(-1),hint:()=>'Compare the first and last letters.',fact:w=>`${U(w[0])} … ${U(w.at(-1))}`,query:()=>['t*t','s*s','d*d','e*e','k*k','r*r','n*n','a*a','y*y','g*g']},
+  {id:'S11',fam:'spelling',diff:'normal',params:()=>({}),desc:()=>'The word contains two identical letters next to each other.',test:w=>/(.)\1/.test(w),hint:()=>'Pay attention to neighbouring letters.',fact:w=>{const m=w.match(/(.)\1/);return m?`has ${U(m[0])}`:'no double letters';}},
+  {id:'S12',fam:'spelling',diff:'normal',params:()=>({}),desc:()=>'The word uses at least one letter more than once.',test:w=>uniq(w)<w.length,hint:()=>'Does any letter appear more than once?',fact:w=>{const c=[...w].find(c=>cnt(w,c)>1);return c?`${U(c)} appears ${TIMES(cnt(w,c))}`:'no repeated letters';}},
+  {id:'S13',fam:'spelling',diff:'normal',params:()=>({}),desc:()=>'The word never uses the same letter twice.',test:w=>uniq(w)===w.length,hint:()=>'Does any letter appear more than once?',fact:w=>{const c=[...w].find(c=>cnt(w,c)>1);return c?`${U(c)} appears ${TIMES(cnt(w,c))}`:'no repeated letters';}},
+  {id:'S14',fam:'spelling',diff:'normal',params:()=>({l:pick([...'aeo']),n:pick([2,2,3])}),all:()=>[...LET].flatMap(l=>[2,3].map(n=>({l,n}))),desc:p=>`The word contains the letter ${U(p.l)} exactly ${TIMES(p.n)}.`,test:(w,p)=>cnt(w,p.l)===p.n,hint:()=>'Count how many times each letter appears.',fact:(w,p)=>`${U(p.l)} × ${cnt(w,p.l)}`,query:p=>[Array(p.n+1).fill('*').join(p.l)]},
+  {id:'S15',fam:'spelling',diff:'normal',params:()=>({s:pick(SEQS)}),all:()=>SEQS.map(s=>({s})),desc:p=>`The word contains the letters “${U(p.s)}” together.`,test:(w,p)=>w.includes(p.s),hint:()=>'A group of letters side by side matters.',fact:(w,p)=>w.includes(p.s)?`has ${U(p.s)}`:`no ${U(p.s)}`,query:p=>['*'+p.s+'*']},
+  {id:'S16',fam:'spelling',diff:'normal',params:()=>({}),desc:()=>'The word begins and ends with a vowel.'+VOWEL_NOTE,test:w=>isV(w[0])&&isV(w.at(-1)),hint:()=>'Look at both ends of the word.',fact:w=>`${U(w[0])} … ${U(w.at(-1))}`,query:()=>['a*e','e*e','a*a','o*e','i*e','u*e','e*a','o*a','a*o','i*a','e*o']},
+  {id:'S17',fam:'spelling',diff:'hard',params:()=>({n:pick([4,5])}),all:()=>[3,4,5,6,7].map(n=>({n})),desc:p=>`The word uses exactly ${p.n} different letters.`,test:(w,p)=>uniq(w)===p.n,hint:()=>'Count the different letters, ignoring repeats.',fact:w=>`${uniq(w)} different letters`},
+  {id:'S18',fam:'spelling',diff:'hard',params:()=>({}),desc:()=>'Every letter in the word appears an even number of times.',test:w=>[...w].every(c=>cnt(w,c)%2===0),hint:()=>'Count how many times each letter appears.',fact:w=>{const c=[...w].find(c=>cnt(w,c)%2);return c?`${U(c)} appears ${TIMES(cnt(w,c))}`:'every letter paired';}},
+  {id:'S19',fam:'spelling',diff:'normal',params:()=>({pos:pick([2,3]),l:pick([...'aeiolrnu'])}),all:()=>[1,2,3,4].flatMap(pos=>[...LET].map(l=>({pos,l}))),desc:p=>`The ${ORD(p.pos)} letter of the word is ${U(p.l)}.`,test:(w,p)=>w[p.pos-1]===p.l,hint:p=>'Look at one particular position in the word.',fact:(w,p)=>`${ORD(p.pos)} letter ${U(w[p.pos-1]||'–')}`,query:p=>['?'.repeat(p.pos-1)+p.l+'*']},
+  {id:'S20',fam:'spelling',diff:'hard',params:()=>({}),desc:()=>'The first and last letters are next to each other in the alphabet (like S and T). Z doesn’t wrap round to A.',test:w=>Math.abs(alpha(w[0])-alpha(w.at(-1)))===1,hint:()=>'Compare the first and last letters with the alphabet.',fact:w=>`${U(w[0])} … ${U(w.at(-1))}`,query:()=>['s*t','t*s','s*r','r*s','d*e','e*d','m*n','n*m','b*a','h*g','l*m']},
+
+  // B. Vowels and consonants
+  {id:'V01',fam:'vowels',diff:'normal',params:()=>({n:pick([1,2,3])}),all:()=>[0,1,2,3,4,5].map(n=>({n})),desc:p=>`The word contains exactly ${p.n} vowel${p.n===1?'':'s'}.`+VOWEL_NOTE,test:(w,p)=>vc(w)===p.n,hint:()=>'Count the vowels.',fact:w=>`${vc(w)} vowel${vc(w)===1?'':'s'}`},
+  {id:'V02',fam:'vowels',diff:'normal',params:()=>({}),desc:()=>'The word uses only one kind of vowel (it can repeat).'+VOWEL_NOTE,test:w=>vset(w).length===1,hint:()=>'Look at which vowels appear.',fact:w=>vset(w).length?`vowels: ${U(vset(w).join(', '))}`:'no vowels'},
+  {id:'V03',fam:'vowels',diff:'normal',params:()=>({}),desc:()=>'The word has more vowels than consonants.'+VOWEL_NOTE,test:w=>vc(w)>cc(w),hint:()=>'Compare the number of vowels and consonants.',fact:w=>`${vc(w)} vowels, ${cc(w)} consonants`,query:()=>['*ea*','*io*','*ia*','*ou*','*eo*','*ue']},
+  {id:'V04',fam:'vowels',diff:'normal',params:()=>({}),desc:()=>'The word has more consonants than vowels.'+VOWEL_NOTE,test:w=>cc(w)>vc(w),hint:()=>'Compare the number of vowels and consonants.',fact:w=>`${vc(w)} vowels, ${cc(w)} consonants`},
+  {id:'V05',fam:'vowels',diff:'hard',params:()=>({}),desc:()=>'The word has the same number of vowels and consonants.'+VOWEL_NOTE,test:w=>vc(w)===cc(w),hint:()=>'Compare the number of vowels and consonants.',fact:w=>`${vc(w)} vowels, ${cc(w)} consonants`},
+  {id:'V06',fam:'vowels',diff:'hard',params:()=>({}),desc:()=>'The word has no vowels at all.'+VOWEL_NOTE,test:w=>vc(w)===0,hint:()=>'Count the vowels.',fact:w=>vc(w)?`${vc(w)} vowel${vc(w)===1?'':'s'}`:'no vowels',query:()=>['*y*','*y']},
+  {id:'V07',fam:'vowels',diff:'hard',params:()=>({}),desc:()=>'The word contains all five vowels: A, E, I, O and U.',test:w=>vset(w).length===5,hint:()=>'Look at which vowels appear.',fact:w=>vset(w).length?`vowels: ${U(vset(w).join(', '))}`:'no vowels',query:()=>['*e*u*a*i*o*','*a*e*i*o*u*','*e*a*i*o*u*','*a*i*o*u*e*','*e*u*i*o*a*','*o*u*a*i*e*']},
+  {id:'V08',fam:'vowels',diff:'normal',params:()=>({}),desc:()=>'The word has at least two vowels next to each other.'+VOWEL_NOTE,test:w=>/[aeiou]{2}/.test(w),hint:()=>'Pay attention to neighbouring letters.',fact:w=>{const m=w.match(/[aeiou]{2,}/);return m?`has ${U(m[0])}`:'no vowels together';}},
+  {id:'V09',fam:'vowels',diff:'hard',params:()=>({}),desc:()=>'The word has at least three consonants in a row.'+VOWEL_NOTE,test:w=>/[^aeiou]{3}/.test(w),hint:()=>'Pay attention to neighbouring letters.',fact:w=>{const m=w.match(/[^aeiou]{3,}/);return m?`has ${U(m[0])}`:'no three consonants together';},query:()=>['str*','*str*','sch*','*ght*','spr*','scr*','*nch']},
+  {id:'V10',fam:'vowels',diff:'hard',params:()=>({}),desc:()=>'The word alternates between consonants and vowels all the way through.'+VOWEL_NOTE,test:w=>[...w].every((c,i)=>i===0||isV(c)!==isV(w[i-1])),hint:()=>'Look at the pattern of vowels and consonants.',fact:w=>[...w].map(c=>isV(c)?'V':'C').join('')},
+  {id:'V11',fam:'vowels',diff:'hard',params:()=>({n:pick([2,3])}),all:()=>[1,2,3,4,5].map(n=>({n})),desc:p=>`The word uses exactly ${p.n} different vowels.`+VOWEL_NOTE,test:(w,p)=>vset(w).length===p.n,hint:()=>'Look at which vowels appear.',fact:w=>vset(w).length?`vowels: ${U(vset(w).join(', '))}`:'no vowels'},
+  {id:'V12',fam:'vowels',diff:'easy',params:()=>({}),desc:()=>'The word begins and ends with a consonant.'+VOWEL_NOTE,test:w=>!isV(w[0])&&!isV(w.at(-1)),hint:()=>'Look at both ends of the word.',fact:w=>`${U(w[0])} … ${U(w.at(-1))}`},
+  {id:'V13',fam:'vowels',diff:'hard',params:()=>({}),desc:()=>'All the word’s vowels sit together in one group, and there are at least two of them.'+VOWEL_NOTE,test:w=>{const m=w.match(/[aeiou]+/g);return !!m&&m.length===1&&m[0].length>=2;},hint:()=>'Look at the pattern of vowels and consonants.',fact:w=>[...w].map(c=>isV(c)?'V':'C').join('')},
+  {id:'V14',fam:'vowels',diff:'normal',params:()=>({v:pick([...VOW])}),all:()=>[...VOW].map(v=>({v})),desc:p=>`The first vowel in the word is ${U(p.v)}.`+VOWEL_NOTE,test:(w,p)=>[...w].find(isV)===p.v,hint:()=>'Look at the vowels, in order.',fact:w=>{const v=[...w].find(isV);return v?`first vowel ${U(v)}`:'no vowels';}},
+
+  // C. Hidden words
+  {id:'H01',fam:'hidden',diff:'hard',params:()=>({}),desc:()=>`The word has a number hidden inside it (${NUMBERS.join(', ')}).`,test:w=>!!hidden(w,NUMBERS),hint:()=>'Something is hiding inside invited words. Think 0 to 10.',fact:w=>{const h=hidden(w,NUMBERS);return h?`hides ${U(h)}`:'no number inside';},query:()=>['*one*','*ten*','*two*','*six*','*nine*','*four*']},
+  {id:'H02',fam:'hidden',diff:'hard',params:()=>({}),desc:()=>`The word has a colour hidden inside it (${COLOURS.join(', ')}).`,test:w=>!!hidden(w,COLOURS),hint:()=>'Something colourful is hiding inside invited words.',fact:w=>{const h=hidden(w,COLOURS);return h?`hides ${U(h)}`:'no colour inside';},query:()=>['*red*','*pink*','*blue*','*green*','*black*','*white*','*brown*']},
+  {id:'H03',fam:'hidden',diff:'hard',params:()=>({}),desc:()=>'The word has a month of the year hidden inside it.',test:w=>!!hidden(w,MONTHS),hint:()=>'Look for part of the calendar hiding inside invited words.',fact:w=>{const h=hidden(w,MONTHS);return h?`hides ${U(h)}`:'no month inside';},query:()=>['*may*','*march*','*june*','*july*','*april*']},
+  {id:'H05',fam:'hidden',diff:'normal',params:()=>({a:pick(ANIMALS)}),all:()=>ANIMALS.map(a=>({a})),desc:p=>`The word has the animal “${U(p.a)}” hidden inside it.`,test:(w,p)=>w.length>p.a.length&&w.includes(p.a),hint:()=>'An animal is hiding inside every invited word.',fact:(w,p)=>w.includes(p.a)?`hides ${U(p.a)}`:`no ${U(p.a)}`,query:p=>['*'+p.a+'*']},
+  {id:'H06',fam:'hidden',diff:'normal',params:()=>({s:pick(SMALL)}),all:()=>SMALL.map(s=>({s})),desc:p=>`The word has the word “${U(p.s)}” hidden inside it.`,test:(w,p)=>w.length>p.s.length&&w.includes(p.s),hint:()=>'A smaller word is hiding inside every invited word.',fact:(w,p)=>w.includes(p.s)?`hides ${U(p.s)}`:`no ${U(p.s)}`,query:p=>['*'+p.s+'*']},
+  {id:'H12',fam:'hidden',diff:'hard',params:()=>({}),desc:()=>'The word has a compass direction hidden inside it (north, south, east or west).',test:w=>!!hidden(w,COMPASS),hint:()=>'Think about a map. Something is hiding inside invited words.',fact:w=>{const h=hidden(w,COMPASS);return h?`hides ${U(h)}`:'no direction inside';},query:()=>['*east*','*west*','*north*','*south*']},
+
+  // D. Alphabet, order and keyboard
+  {id:'A01',fam:'alphabet',diff:'expert',min:3,params:()=>({}),desc:()=>'The word’s letters are in alphabetical order (repeats allowed), like ALMOST.',test:w=>w.length>=3&&[...w].every((c,i)=>i===0||c>=w[i-1]),hint:()=>'Read the letters one by one and think about the alphabet.',fact:w=>{const i=[...w].findIndex((c,i)=>i>0&&c<w[i-1]);return i<0?'letters in A–Z order':`${U(w[i-1])} before ${U(w[i])}`;}},
+  {id:'A02',fam:'alphabet',diff:'expert',min:3,params:()=>({}),desc:()=>'The word’s letters are in reverse alphabetical order (repeats allowed), like SPOON.',test:w=>w.length>=3&&[...w].every((c,i)=>i===0||c<=w[i-1]),hint:()=>'Read the letters one by one and think about the alphabet.',fact:w=>{const i=[...w].findIndex((c,i)=>i>0&&c>w[i-1]);return i<0?'letters in Z–A order':`${U(w[i-1])} before ${U(w[i])}`;}},
+  {id:'A03',fam:'alphabet',diff:'hard',params:()=>({}),desc:()=>'The word has two neighbouring letters that come one after the other in the alphabet, like ST or DE.',test:w=>[...w].some((c,i)=>i>0&&alpha(c)-alpha(w[i-1])===1),hint:()=>'Pay attention to neighbouring letters and the alphabet.',fact:w=>{const i=[...w].findIndex((c,i)=>i>0&&alpha(c)-alpha(w[i-1])===1);return i>0?`has ${U(w.slice(i-1,i+1))}`:'no A–Z pair';}},
+  {id:'A04',fam:'alphabet',diff:'hard',params:()=>({}),desc:()=>'The word has two neighbouring letters in backwards alphabet order, like ED or ON.',test:w=>[...w].some((c,i)=>i>0&&alpha(w[i-1])-alpha(c)===1),hint:()=>'Pay attention to neighbouring letters and the alphabet.',fact:w=>{const i=[...w].findIndex((c,i)=>i>0&&alpha(w[i-1])-alpha(c)===1);return i>0?`has ${U(w.slice(i-1,i+1))}`:'no Z–A pair';}},
+  {id:'A05',fam:'alphabet',diff:'normal',min:3,params:()=>({}),desc:()=>'The word is a palindrome: it reads the same backwards.',test:w=>w.length>=3&&[...w].reverse().join('')===w,hint:()=>'Try reading invited words backwards.',fact:w=>`backwards: ${U([...w].reverse().join(''))}`},
+  {id:'A06',fam:'alphabet',diff:'hard',params:()=>({}),desc:()=>'The word contains at least one Roman numeral letter (I, V, X, L, C, D or M).',test:w=>[...w].some(c=>ROMAN.includes(c)),hint:()=>'Think about ancient Rome.',fact:w=>{const r=[...w].filter(c=>ROMAN.includes(c));return r.length?`Roman: ${U(r.join(', '))}`:'no Roman letters';}},
+  {id:'A07',fam:'alphabet',diff:'hard',params:()=>({}),desc:()=>'The word contains no Roman numeral letters (I, V, X, L, C, D or M).',test:w=>![...w].some(c=>ROMAN.includes(c)),hint:()=>'Think about ancient Rome.',fact:w=>{const r=[...w].filter(c=>ROMAN.includes(c));return r.length?`Roman: ${U(r.join(', '))}`:'no Roman letters';}},
+  {id:'A08',fam:'alphabet',diff:'expert',params:()=>({n:pick([2,3])}),all:()=>[1,2,3,4].map(n=>({n})),desc:p=>`The word contains exactly ${p.n} Roman numeral letters (I, V, X, L, C, D or M).`,test:(w,p)=>[...w].filter(c=>ROMAN.includes(c)).length===p.n,hint:()=>'Think about ancient Rome, and count.',fact:w=>{const r=[...w].filter(c=>ROMAN.includes(c));return r.length?`Roman: ${U(r.join(', '))}`:'no Roman letters';}},
+  {id:'A09',fam:'alphabet',diff:'hard',params:()=>({}),desc:()=>'The word can be typed with only the left hand on a QWERTY keyboard (Q W E R T A S D F G Z X C V B).',test:w=>[...w].every(c=>LEFT.includes(c)),hint:()=>'Look at a keyboard.',fact:w=>{const c=[...w].find(c=>!LEFT.includes(c));return c?`${U(c)} is right hand`:'all left hand';}},
+  {id:'A10',fam:'alphabet',diff:'hard',params:()=>({}),desc:()=>'The word can be typed with only the right hand on a QWERTY keyboard (Y U I O P H J K L N M).',test:w=>[...w].every(c=>RIGHT.includes(c)),hint:()=>'Look at a keyboard.',fact:w=>{const c=[...w].find(c=>!RIGHT.includes(c));return c?`${U(c)} is left hand`:'all right hand';},query:()=>['*oo*','*ill*','*ion*','*ump*','*oon*','*ink*']},
+  {id:'A11',fam:'alphabet',diff:'hard',params:()=>({}),desc:()=>'The word can be typed using only one row of a QWERTY keyboard.',test:w=>ROWS.some(r=>[...w].every(c=>r.includes(c))),hint:()=>'Look at a keyboard.',fact:w=>{const r=ROWS.findIndex(r=>[...w].every(c=>r.includes(c)));return r>=0?['all top row','all middle row','all bottom row'][r]:'uses several rows';},query:()=>['*ee*','*ere*','*oo*','*all*','*ass*','*pp*']},
+  {id:'A12',fam:'alphabet',diff:'hard',min:4,params:()=>({}),desc:()=>'The 2nd letter and the 2nd-to-last letter are the same, like rAdAr.',test:w=>w.length>=4&&w[1]===w.at(-2),hint:()=>'Compare letters near each end of the word.',fact:w=>w.length>=4?`${U(w[1])} and ${U(w.at(-2))}`:'too short'},
+  {id:'A13',fam:'alphabet',diff:'expert',params:()=>({}),desc:()=>'The word contains a mirrored pair of letters from opposite ends of the alphabet (A/Z, B/Y, C/X … M/N), anywhere in the word.',test:w=>[...w].some(c=>w.includes(String.fromCharCode(122-alpha(c)))),hint:()=>'Fold the alphabet in half.',fact:w=>{const c=[...w].find(c=>w.includes(String.fromCharCode(122-alpha(c))));return c?`${U(c)} & ${U(String.fromCharCode(122-alpha(c)))}`:'no mirrored pair';}},
+  {id:'A14',fam:'alphabet',diff:'hard',params:()=>({}),desc:()=>'More of the word’s letters come from A–M than from N–Z (repeats count).',test:w=>am(w)>w.length-am(w),hint:()=>'Split the alphabet in half.',fact:w=>`${am(w)} A–M, ${w.length-am(w)} N–Z`},
+  {id:'A15',fam:'alphabet',diff:'expert',params:()=>({n:pick([2,3,4])}),all:()=>[1,2,3,4,5,6].map(n=>({n})),desc:p=>`Exactly ${p.n} of the word’s letters come from A–M (repeats count).`,test:(w,p)=>am(w)===p.n,hint:()=>'Split the alphabet in half, and count.',fact:w=>`${am(w)} A–M, ${w.length-am(w)} N–Z`},
+];
+const RULE=Object.fromEntries(RULES.map(r=>[r.id,r]));
+const DIFFS=['easy','normal','hard','expert'];
+const ruleKey=(id,p)=>id+JSON.stringify(p);
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const readJSON=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f;}catch(_){return f;}};
+const writeJSON=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
+const KEYS={seen:'canibring.seenGuide',muted:'canibring.muted',diff:'canibring.difficulty',stats:'canibring.stats',round:'canibring.round',pool:'canibring.pool.v2',dict:'canibring.dict',recentRules:'canibring.recentRules',recentWords:'canibring.recentWords',bag:'canibring.bag',lastFam:'canibring.lastFamily'};
+const SCORE={start:1000,word:20,fail:150,hint:100,min:100};
+const MIN_SIDE=12;      // Words needed on each side before a rule is playable.
+const DIFF_LABEL={easy:'Easy',normal:'Normal',hard:'Hard',expert:'Expert'};
+const DIFF_DESC={easy:'First and last letters, length and simple vowel rules.',normal:'Repeated letters, positions, vowel counts and letter groups.',hard:'Hidden words, keyboard patterns and letter structure.',expert:'Alphabetical order and unusual letter relationships.'};
+// Grammar words that Datamuse sometimes tags as nouns. Never used as party examples (players can still ask about them).
+const STOP=new Set('the and for are she her his him its they them their you your our was were been being did does doing had has have such few many much more most some any anything nothing something everything non vol fig etc per via than then there here where when what which who whom whose why how this that these those with from into onto upon about above below over under said also just only very not nor but yet may might must can could would should will shall one two three four five six seven eight nine ten other another same self ones'.split(' '));
+const BLOCK=new Set(['ass','arse','anal','anus','bitch','boob','boobs','cock','cum','cunt','dick','dildo','dyke','fag','faggot','fuck','fucker','fucking','homo','horny','jizz','nazi','nigga','nigger','orgasm','penis','piss','porn','pussy','rape','rapist','semen','sex','sexy','shit','slut','sperm','spunk','tit','tits','twat','vagina','whore','wank','wanker','retard','bastard','bollocks']);
+
+/* ---------- Words ----------
+   Datamuse finds candidate words (by spelling pattern, with frequency and part of speech).
+   Datamuse returns any string you give it, so the Free Dictionary API decides whether a typed
+   word is real. A failed lookup is "unavailable", never "not a word". */
+const Words=(()=>{
+  const WEEK=7*864e5;
+  let base=null;const queries=new Map();
+  const dict=new Map(Object.entries(readJSON(KEYS.dict,{})));
+  async function getJSON(url,ms=9000){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+    try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(!Array.isArray(j))throw Error('Invalid reply');return j;}
+    finally{clearTimeout(t);}
+  }
+  // Compact entries: [word, frequency, flags] where flags bit 1 = real common word, bit 2 = good example
+// (a familiar word whose main meaning is a noun — something you could bring to a party).
+  function parse(list){
+    const out=[];
+    for(const item of list){
+      const w=String(item?.word||'').toLowerCase();
+      if(!/^[a-z]{3,12}$/.test(w))continue;
+      const tags=item.tags||[];
+      const f=parseFloat((tags.find(t=>t.startsWith('f:'))||'f:0').slice(2))||0;
+      const pos=tags.some(t=>t==='n'||t==='v'||t==='adj'||t==='adv'),prop=tags.includes('prop');
+      const real=pos&&!prop&&f>=1,ex=real&&tags[0]==='n'&&f>=2&&!BLOCK.has(w)&&!STOP.has(w);
+      out.push([w,f,(real?1:0)|(ex?2:0)]);
+    }
+    return out;
+  }
+  async function loadBase(onProgress){
+    if(base)return base;
+    const cached=readJSON(KEYS.pool,null);
+    if(cached&&Date.now()-cached.at<WEEK){base=cached.list;return base;}
+    const lengths=[3,4,5,6,7,8,9,10];let done=0;
+    const res=await Promise.allSettled(lengths.map(n=>getJSON('https://api.datamuse.com/words?'+new URLSearchParams({sp:'?'.repeat(n),md:'fp',max:'1000'}),12000).finally(()=>onProgress?.(++done/lengths.length))));
+    const list=res.flatMap(r=>r.status==='fulfilled'?parse(r.value):[]);
+    if(list.filter(e=>e[2]&2).length<300){
+      if(cached?.list){base=cached.list;return base;}
+      throw Error(res.find(r=>r.status==='rejected')?.reason?.message||'Too few words returned');
+    }
+    base=list;writeJSON(KEYS.pool,{at:Date.now(),list});
+    return base;
+  }
+  async function query(pattern){
+    if(queries.has(pattern))return queries.get(pattern);
+    try{const list=parse(await getJSON('https://api.datamuse.com/words?'+new URLSearchParams({sp:pattern,md:'fp',max:'1000'}),8000));queries.set(pattern,list);return list;}
+    catch(_){return [];}
+  }
+  const known=w=>base?.find(e=>e[0]===w);
+  // 'valid' | 'invalid' | 'unavailable'
+  const pending=new Map();
+  async function lookup(w){
+    const k=known(w);if(k&&(k[2]&1))return 'valid';
+    if(dict.has(w))return dict.get(w);
+    if(pending.has(w))return pending.get(w);
+    const p=(async()=>{
+      for(let attempt=0;attempt<2;attempt++){
+        const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
+        try{
+          const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w),{signal:c.signal});
+          if(r.ok||r.status===404){
+            const v=r.ok?'valid':'invalid';
+            dict.set(w,v);
+            const keep=[...dict].slice(-600);writeJSON(KEYS.dict,Object.fromEntries(keep));
+            return v;
+          }
+        }catch(_){}finally{clearTimeout(t);}
+      }
+      return 'unavailable';
+    })();
+    pending.set(w,p);
+    try{return await p;}finally{pending.delete(w);}
+  }
+  return {loadBase,query,lookup,get base(){return base;}};
+})();
+
+/* ---------- Sound (respects the mute button) ---------- */
+const Sound=(()=>{
+  let ctx=null,muted=readJSON(KEYS.muted,false);
+  const TUNES={yes:[[660,.09],[880,.14]],no:[[260,.12],[196,.18]],win:[[523,.1],[659,.1],[784,.1],[1047,.25]],fail:[[330,.14],[247,.24]]};
+  function play(kind){
+    if(muted)return;
+    try{
+      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+      let t=ctx.currentTime;
+      for(const [f,d] of TUNES[kind]||[]){
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.type='triangle';o.frequency.value=f;
+        g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+        o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+.02);t+=d*.9;
+      }
+    }catch(_){}
+  }
+  function sync(){const b=$('muteBtn');b.textContent=muted?'🔇':'🔊';b.setAttribute('aria-label',muted?'Unmute sounds':'Mute sounds');}
+  function toggle(){muted=!muted;writeJSON(KEYS.muted,muted);sync();}
+  return {play,toggle,sync};
+})();
+$('muteBtn').onclick=Sound.toggle;Sound.sync();
+
+/* ---------- Stats and history ---------- */
+const defaultStats={score:0,solved:0,played:0,streak:0,best:0,fewest:null,words:0,highest:null};
+let stats={...defaultStats,...readJSON(KEYS.stats,{})};
+const saveStats=()=>writeJSON(KEYS.stats,stats);
+let difficulty=DIFFS.includes(readJSON(KEYS.diff,'easy'))?readJSON(KEYS.diff,'easy'):'easy';
+let round=readJSON(KEYS.round,null);
+if(round&&!RULE[round.id])round=null;
+const saveRound=()=>{if(round)writeJSON(KEYS.round,round);else{try{localStorage.removeItem(KEYS.round);}catch(_){}}};
+
+const rule=()=>RULE[round.id];
+const seenSet=()=>new Set(round.seen);
+const potential=r=>Math.max(SCORE.min,SCORE.start-SCORE.word*r.tested-SCORE.fail*r.fails-SCORE.hint*r.hints);
+// Treat simple plurals as the same word so CAT and CATS never both appear as examples.
+const nearDup=(w,seen)=>seen.has(w)||seen.has(w+'s')||seen.has(w+'es')||(w.endsWith('s')&&seen.has(w.slice(0,-1)))||(w.endsWith('es')&&seen.has(w.slice(0,-2)));
+
+// Words from a pool that haven't been seen, most familiar first.
+function fresh(list){const seen=seenSet();return list.filter(w=>!nearDup(w,seen));}
+function takeOne(list,top=25){
+  const opts=fresh(list).slice(0,top);if(!opts.length)return null;
+  const w=opts[Math.floor(Math.random()*opts.length)];round.seen.push(w);return w;
+}
+
+/* ---------- Building a round ---------- */
+function examplePool(entries){
+  const m=new Map();
+  for(const [w,f,flags] of entries)if((flags&2)&&(!m.has(w)||m.get(w)<f))m.set(w,f);
+  // Drop plurals when the singular is also there.
+  for(const w of [...m.keys()])if(w.endsWith('s')&&(m.has(w.slice(0,-1))||m.has(w.slice(0,-2))&&w.endsWith('es')))m.delete(w);
+  return [...m].sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+}
+function nextRuleId(diff,skip){
+  const ids=RULES.filter(r=>r.diff===diff&&!skip.has(r.id)).map(r=>r.id);
+  if(!ids.length)return null;
+  const bags=readJSON(KEYS.bag,{});let bag=(bags[diff]||[]).filter(id=>ids.includes(id));
+  if(!bag.length)bag=shuffle(ids);
+  const lastFam=readJSON(KEYS.lastFam,'');
+  let i=bag.findIndex(id=>RULE[id].fam!==lastFam);if(i<0)i=0;
+  const id=bag.splice(i,1)[0];
+  bags[diff]=bag;writeJSON(KEYS.bag,bags);
+  return id;
+}
+async function buildRound(diff,onStep){
+  const base=await Words.loadBase(p=>onStep?.(`Fetching words from Datamuse… ${Math.round(p*100)}%`));
+  const recentRules=readJSON(KEYS.recentRules,[]),recentWords=new Set(readJSON(KEYS.recentWords,[]));
+  const skip=new Set(),fails={};
+  for(let attempt=0;attempt<14;attempt++){
+    const id=nextRuleId(diff,skip);if(!id)break;
+    const r=RULE[id];
+    let p=r.params();
+    for(let i=0;i<4&&recentRules.includes(ruleKey(id,p));i++)p=r.params();
+    onStep?.('Choosing a secret rule…');
+    let entries=base;
+    if(r.query){const extra=await Promise.all(r.query(p).map(Words.query));entries=entries.concat(...extra);}
+    const pool=examplePool(entries);
+    const split=list=>[list.filter(w=>r.test(w,p)),list.filter(w=>!r.test(w,p))];
+    let [acc,rej]=split(pool.filter(w=>!recentWords.has(w)));
+    if(acc.length<MIN_SIDE||rej.length<MIN_SIDE)[acc,rej]=split(pool); // Relax cross-round history first.
+    if(acc.length<MIN_SIDE||rej.length<MIN_SIDE){
+      // Not enough words for this rule (or these parameters). Parameterised rules get another go.
+      fails[id]=(fails[id]||0)+1;if(!r.all||fails[id]>=3)skip.add(id);continue;
+    }
+    stats.played++;saveStats();
+    round={uid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),no:stats.played,diff,id,p,acc:acc.slice(0,400),rej:rej.slice(0,400),
+      shown:[],seen:[],checked:[],tested:0,fails:0,hints:0,hintStage:0,hintTexts:[],done:null};
+    const a=takeOne(round.acc),b=takeOne(round.rej);
+    round.shown.push({w:a,ok:true,src:'start'},{w:b,ok:false,src:'start'});
+    writeJSON(KEYS.recentRules,[...recentRules,ruleKey(id,p)].slice(-20));
+    writeJSON(KEYS.lastFam,r.fam);
+    rememberWords([a,b]);
+    saveRound();
+    return round;
+  }
+  throw Error('Couldn’t find enough words for a rule just now.');
+}
+function rememberWords(ws){const list=readJSON(KEYS.recentWords,[]).filter(w=>!ws.includes(w));writeJSON(KEYS.recentWords,[...list,...ws].slice(-200));}
+
+// More candidate words when a pool runs low (after many guesses, hints and checks).
+async function replenish(){
+  const r=rule(),p=round.p,uid=round.uid;
+  const letters=shuffle([...'abcdefghilmnoprstw']).slice(0,4);
+  const extra=(await Promise.all(letters.map(l=>Words.query(l+'*')))).flat();
+  if(!round||round.uid!==uid)return;
+  const known=new Set([...round.acc,...round.rej]);
+  for(const w of examplePool(extra)){if(known.has(w))continue;(r.test(w,p)?round.acc:round.rej).push(w);}
+  saveRound();
+}
+
+/* ---------- Choosing the six "I've solved it!" words ----------
+   Look for other rules that also fit everything the player has seen. Pick words that those
+   rules would get wrong, so passing means the player really knows this rule. */
+function competitors(){
+  const self=ruleKey(round.id,round.p),ev=round.shown;
+  const out=[];
+  for(const r of RULES)for(const p of (r.all?r.all():[{}])){
+    if(ruleKey(r.id,p)===self)continue;
+    if(ev.every(e=>r.test(e.w,p)===e.ok))out.push(w=>r.test(w,p));
+  }
+  return out;
+}
+function chooseCheck(){
+  const A=fresh(round.acc).slice(0,80),R=fresh(round.rej).slice(0,80);
+  if(A.length<3||R.length<3)return null;
+  let comps=competitors();const chosen=[],taken=new Set(round.seen);
+  for(const ok of [true,false,true,false,true,false]){
+    const opts=(ok?A:R).filter(w=>!nearDup(w,taken));
+    if(!opts.length)return null;
+    const scored=opts.map(w=>[w,comps.filter(c=>c(w)!==ok).length]).sort((a,b)=>b[1]-a[1]);
+    const top=scored.filter(s=>s[1]>=scored[0][1]*.8).slice(0,6);
+    const w=top[Math.floor(Math.random()*top.length)][0];
+    comps=comps.filter(c=>c(w)===ok);
+    chosen.push({w,ok});taken.add(w);
+  }
+  return shuffle(chosen);
+}
+
+/* ---------- Screens ---------- */
+function render(html,playing=false){
+  document.body.classList.toggle('playing',playing);
+  if(!playing)document.body.classList.remove('kb-open');
+  $('stage').innerHTML=html;
+}
+
+function showStart(){
+  const resume=round&&!round.done;
+  render(`<section class="card">
+    <p class="kicker">Discover the secret rule.</p>
+    <h1>Can I Bring?</h1>
+    <p class="lead">I’m having a party, but there’s a secret rule about what you can bring. Can you figure it out?</p>
+    <div class="mini" aria-label="Example"><div class="yes"><small>✓ Invited</small>Coffee</div><div class="no"><small>✕ Not Invited</small>Orange</div></div>
+    <p class="label">Difficulty</p>
+    <div class="diffs" role="group" aria-label="Difficulty">${DIFFS.map(d=>`<button class="diff" type="button" data-d="${d}" aria-pressed="${d===difficulty}">${DIFF_LABEL[d]}</button>`).join('')}</div>
+    <p class="diff-desc" id="diffDesc">${DIFF_DESC[difficulty]}</p>
+    ${resume?`<button class="btn" id="resumeBtn" type="button">Continue round ${String(round.no).padStart(2,'0')}</button>
+      <button class="btn secondary" id="startBtn" type="button">Start a new round</button>`
+      :`<button class="btn" id="startBtn" type="button">Start round</button>`}
+    ${stats.played?`<div class="pills"><span class="pill">Score <b>${stats.score.toLocaleString()}</b></span><span class="pill">Streak <b>${stats.streak}</b></span><span class="pill">Best streak <b>${stats.best}</b></span><span class="pill">Solved <b>${stats.solved}</b></span>${stats.fewest!=null?`<span class="pill">Fewest guesses <b>${stats.fewest}</b></span>`:''}</div>`:''}
+    <p class="source">Words from <a href="https://www.datamuse.com/api/" target="_blank" rel="noopener noreferrer">Datamuse</a>, checked with the <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener noreferrer">Free Dictionary API</a>.</p>
+  </section>`);
+  document.querySelectorAll('.diff').forEach(b=>b.onclick=()=>{
+    difficulty=b.dataset.d;writeJSON(KEYS.diff,difficulty);
+    document.querySelectorAll('.diff').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    $('diffDesc').textContent=DIFF_DESC[difficulty];
+  });
+  $('startBtn').onclick=()=>{
+    if(resume){
+      if(!confirm('Start a new round? The current round will end with no points and your streak will reset.'))return;
+      stats.streak=0;saveStats();
+    }
+    newRound();
+  };
+  if(resume)$('resumeBtn').onclick=showPlay;
+}
+
+async function newRound(){
+  render(`<section class="card"><div class="spinner"></div><h1>Setting up the party</h1><p class="lead" id="loadText">Fetching words from Datamuse.</p></section>`);
+  try{
+    await buildRound(difficulty,t=>{const el=$('loadText');if(el)el.textContent=t;});
+    showPlay();
+  }catch(err){
+    render(`<section class="card"><p class="kicker">Couldn’t start a round</p><h1>The word service didn’t answer</h1>
+      <p class="lead">Can I Bring? gets its words live from Datamuse, and that didn’t work just now. Check your connection and try again.</p>
+      <p class="msg error">${esc(err?.message||err)}</p>
+      <button class="btn" id="retryBtn" type="button">Try again</button>
+      <button class="btn secondary" id="backBtn" type="button">Back</button></section>`);
+    $('retryBtn').onclick=newRound;$('backBtn').onclick=showStart;
+  }
+}
+
+function wordItem(e,isNew){
+  const tag=e.src==='start'?'<small>example</small>':e.src==='hint'?'<small>💡 hint</small>':'';
+  return `<li class="word${isNew?' new':''}"><i aria-hidden="true">${e.ok?'✓':'✕'}</i><span>${esc(e.w)}</span>${tag}</li>`;
+}
+
+function showPlay(){
+  if(!round||round.done)return showStart();
+  const r=round;
+  render(`<section class="play" aria-label="Round ${r.no}">
+    <div class="hud">
+      <div class="stat"><small>Round</small><b>${String(r.no).padStart(2,'0')}</b></div>
+      <div class="stat"><small>Guesses</small><b id="guessNum">${r.tested}</b></div>
+      <div class="stat points"><small>Points</small><b id="pointsNum">${potential(r)}</b></div>
+      <div class="stat"><small>Streak</small><b>${stats.streak}</b></div>
+    </div>
+    <div class="intro"><span>🎉 There’s a secret rule about what you can bring. <b>Work it out!</b></span><span class="badge">${DIFF_LABEL[r.diff]}</span></div>
+    <div class="hints" id="hints" ${r.hintTexts.length?'':'hidden'}>${r.hintTexts.map(t=>`<div>💡 ${esc(t)}</div>`).join('')}</div>
+    <div class="board" id="board">
+      <div class="col yes"><h2>✓ Invited <span id="yesCount"></span></h2><ul class="words" id="yesList" aria-live="polite"></ul></div>
+      <div class="col no"><h2>✕ Not Invited <span id="noCount"></span></h2><ul class="words" id="noList" aria-live="polite"></ul></div>
+    </div>
+    <div class="status" id="status" role="status"></div>
+    <form class="ask" id="askForm" autocomplete="off">
+      <label for="wordInput">Can I bring...</label>
+      <div class="ask-row">
+        <input id="wordInput" name="word" type="text" placeholder="Enter a word" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send">
+        <button type="submit" id="askBtn">Ask</button>
+      </div>
+    </form>
+    <div class="actions">
+      <button class="btn purple" type="button" id="solveBtn">I’ve solved it!</button>
+      <div class="row">
+        <button class="btn secondary" type="button" id="hintBtn">💡 Get a hint <small>−${SCORE.hint}</small></button>
+        <button class="btn secondary" type="button" id="revealBtn">Reveal rule</button>
+      </div>
+    </div>
+  </section>`,true);
+  drawBoard();
+  $('askForm').onsubmit=e=>{e.preventDefault();ask();};
+  $('solveBtn').onclick=openCheck;
+  $('hintBtn').onclick=hint;
+  $('revealBtn').onclick=reveal;
+  syncViewport();
+}
+
+function drawBoard(newWord){
+  const yes=round.shown.filter(e=>e.ok).reverse(),no=round.shown.filter(e=>!e.ok).reverse();
+  $('yesList').innerHTML=yes.map(e=>wordItem(e,e.w===newWord)).join('');
+  $('noList').innerHTML=no.map(e=>wordItem(e,e.w===newWord)).join('');
+  $('yesCount').textContent=yes.length;$('noCount').textContent=no.length;
+  $('guessNum').textContent=round.tested;$('pointsNum').textContent=potential(round);
+  if(newWord)$('board').scrollTo({top:0,behavior:'smooth'});
+  const h=$('hints');h.hidden=!round.hintTexts.length;h.innerHTML=round.hintTexts.map(t=>`<div>💡 ${esc(t)}</div>`).join('');
+}
+function setStatus(text,kind){const s=$('status');if(!s)return;s.textContent=text;s.className='status'+(kind?' '+kind:'');}
+
+let busy=false;
+async function ask(){
+  if(busy||!round||round.done)return;
+  const input=$('wordInput'),w=input.value.trim().toLowerCase();
+  if(!w){setStatus('Enter a word first.','warn');input.focus();return;}
+  if(!/^[a-z]+$/.test(w)){setStatus('Please enter a single word using the letters A–Z only.','warn');return;}
+  if(w.length<2){setStatus('That doesn’t appear to be a valid English word.','warn');return;}
+  if(round.seen.includes(w)){setStatus('You’ve already tried that word.','warn');input.select();return;}
+  if(BLOCK.has(w)){setStatus('Let’s keep the party friendly. Try another word.','warn');input.select();return;}
+  busy=true;$('askBtn').disabled=true;setStatus('Checking…');
+  const uid=round.uid,result=await Words.lookup(w);
+  busy=false;
+  if(!round||round.uid!==uid||round.done||!$('askBtn'))return;
+  $('askBtn').disabled=false;
+  if(result==='unavailable'){setStatus('We couldn’t check that word right now. Please try again.','warn');return;}
+  if(result==='invalid'){setStatus('That doesn’t appear to be a valid English word.','warn');input.select();return;}
+  const ok=rule().test(w,round.p);
+  round.shown.push({w,ok,src:'test'});round.seen.push(w);round.tested++;
+  stats.words++;saveStats();saveRound();
+  drawBoard(w);
+  setStatus(ok?'Yes, you can bring that!':'No, you can’t bring that.',ok?'yes':'no');
+  Sound.play(ok?'yes':'no');
+  input.value='';input.focus();
+}
+
+async function hint(){
+  if(busy||!round||round.done)return;
+  const r=round,R=rule();
+  const addPair=async()=>{
+    if(fresh(r.acc).length<5||fresh(r.rej).length<5)await replenish();
+    if(fresh(r.acc).length<5||fresh(r.rej).length<5)return false;
+    const a=takeOne(r.acc),b=takeOne(r.rej);
+    r.shown.push({w:a,ok:true,src:'hint'},{w:b,ok:false,src:'hint'});rememberWords([a,b]);
+    return a;
+  };
+  busy=true;$('hintBtn').disabled=true;
+  let delivered=false,newWord=null;
+  if(r.hintStage===0){r.hintTexts.push(FAMILY[R.fam]);r.hintStage=1;delivered=true;}
+  else if(r.hintStage===1){newWord=await addPair();r.hintStage=2;delivered=!!newWord;if(!delivered){r.hintTexts.push(R.hint(r.p));r.hintStage=3;delivered=true;}}
+  else if(r.hintStage===2){r.hintTexts.push(R.hint(r.p));r.hintStage=3;delivered=true;}
+  else{newWord=await addPair();delivered=!!newWord;}
+  busy=false;
+  if(round!==r||!$('hintBtn'))return;
+  $('hintBtn').disabled=false;
+  if(!delivered){setStatus('No more hints for this round.','warn');$('hintBtn').disabled=true;return;}
+  r.hints++;saveRound();drawBoard(newWord);
+  setStatus(newWord?'Hint: here’s one more of each.':'Hint added.','warn');
+}
+
+function reveal(){
+  if(!round||round.done)return;
+  if(!confirm('Reveal the rule? This round will score 0 points and your streak will reset.'))return;
+  stats.streak=0;saveStats();
+  finish(false);
+}
+
+/* ---------- I've solved it! ---------- */
+let check=null;
+async function openCheck(){
+  if(busy||!round||round.done)return;
+  busy=true;setStatus('Finding six new words…');
+  let words=chooseCheck();
+  if(!words){await replenish();words=round&&!round.done?chooseCheck():null;}
+  busy=false;
+  if(!round||round.done)return;
+  if(!words){setStatus('We couldn’t find six fresh words right now. Please try again.','warn');return;}
+  setStatus('');
+  // Shown words count as seen whether or not the answers are right.
+  words.forEach(e=>{round.seen.push(e.w);round.checked.push(e.w);});rememberWords(words.map(e=>e.w));saveRound();
+  check={words,answers:Array(6).fill(null)};
+  $('vlist').innerHTML=words.map((e,i)=>`<div class="vrow"><b>${esc(e.w)}</b>
+    <button type="button" class="choice yes" data-i="${i}" data-v="1" aria-pressed="false">✓ Invited</button>
+    <button type="button" class="choice no" data-i="${i}" data-v="0" aria-pressed="false">✕ Not Invited</button></div>`).join('');
+  syncCheck();
+  $('verify').showModal();$('verifyTitle').focus({preventScroll:true});
+}
+function syncCheck(){
+  const n=check.answers.filter(a=>a!==null).length;
+  $('verifyCount').textContent=`${n} OF 6`;$('verifySubmit').disabled=n<6;
+  document.querySelectorAll('.choice').forEach(b=>b.setAttribute('aria-pressed',check.answers[b.dataset.i]===(b.dataset.v==='1')));
+}
+$('vlist').addEventListener('click',e=>{const b=e.target.closest('.choice');if(!b||!check)return;check.answers[b.dataset.i]=b.dataset.v==='1';syncCheck();});
+$('verifyCancel').onclick=()=>$('verify').close();
+$('verifySubmit').onclick=()=>{
+  if(!check||!round)return;
+  const right=check.words.every((e,i)=>check.answers[i]===e.ok);
+  check=null;$('verify').close();
+  if(right){finish(true);return;}
+  round.fails++;saveRound();drawBoard();
+  setStatus('Not quite! Keep experimenting.','no');Sound.play('fail');
+};
+$('verify').addEventListener('close',()=>{check=null;});
+
+function finish(solved){
+  const r=round,R=rule();
+  const points=solved?potential(r):0;
+  r.done=solved?'solved':'revealed';
+  if(solved){
+    stats.score+=points;stats.solved++;stats.streak++;stats.best=Math.max(stats.best,stats.streak);
+    stats.fewest=stats.fewest==null?r.tested:Math.min(stats.fewest,r.tested);
+    if(DIFFS.indexOf(r.diff)>DIFFS.indexOf(stats.highest))stats.highest=r.diff;
+    Sound.play('win');
+  }
+  saveStats();
+  const done=r;round=null;saveRound();
+  const list=ok=>done.shown.filter(e=>e.ok===ok).map(e=>`<li><b>${esc(e.w)}</b><span>${esc(R.fact(e.w,done.p))}</span></li>`).join('');
+  render(`<section class="card">
+    <p class="kicker">${solved?'🎉 You solved it!':'Rule revealed'}</p>
+    <h1>The secret rule was...</h1>
+    <div class="rule-box">${esc(R.desc(done.p))}</div>
+    ${solved?`<div class="award">+${points}</div><p class="lead">${done.tested} guess${done.tested===1?'':'es'} · streak <strong>${stats.streak}</strong> · total <strong>${stats.score.toLocaleString()}</strong></p>`
+      :`<p class="lead">No points this round, and your streak is back to 0.</p>`}
+    <div class="why"><div class="yes"><h3>✓ Invited</h3><ul>${list(true)}</ul></div><div class="no"><h3>✕ Not Invited</h3><ul>${list(false)}</ul></div></div>
+    <button class="btn" id="nextBtn" type="button">Next round</button>
+    <button class="link" id="menuBtn" type="button">Change difficulty</button>
+  </section>`);
+  $('nextBtn').onclick=newRound;$('menuBtn').onclick=showStart;$('nextBtn').focus();
+}
+
+/* ---------- Keep controls visible when the phone keyboard opens ---------- */
+function syncViewport(){
+  const vv=window.visualViewport,h=vv?vv.height:innerHeight;
+  document.documentElement.style.setProperty('--app-h',h+'px');
+  if(document.body.classList.contains('playing')){
+    document.body.classList.toggle('kb-open',!!vv&&h<innerHeight*.78&&document.activeElement?.id==='wordInput');
+    if(vv&&vv.offsetTop)window.scrollTo(0,0);
+  }
+}
+window.visualViewport?.addEventListener('resize',syncViewport);
+window.visualViewport?.addEventListener('scroll',syncViewport);
+window.addEventListener('resize',syncViewport);
+document.addEventListener('focusout',()=>setTimeout(syncViewport,50));
+syncViewport();
+
+/* ---------- How to play ---------- */
+const Guide=(()=>{
+  const steps=[
+    {title:'There’s a secret rule',lead:'I’m having a party, but there’s a secret rule about what you can bring. Each round starts with one word that’s invited and one that isn’t.',note:'The rule stays the same for the whole round.'},
+    {title:'Ask about any word',lead:'Type a word after “Can I bring...” and press Ask. It lands in the Invited or Not Invited column.',note:'Ask about as many words as you like.'},
+    {title:'Think you’ve solved it?',lead:'Tap “I’ve solved it!” to prove it. Sort six new words into Invited and Not Invited.',note:'Get all six right to win the round.'},
+    {title:'Points, hints and streaks',lead:'Solve rules with fewer guesses for more points. Hints help when you’re stuck, but they cost points.',note:'Ready? Pick a difficulty and start.'},
+  ];
+  const dialog=$('guide'),pages=[...dialog.querySelectorAll('[data-step]')],bars=[...$('guideProgress').children];
+  let step=0,firstVisit=!readJSON(KEYS.seen,false);
+  function display(i){
+    step=i;
+    pages.forEach(p=>p.hidden=Number(p.dataset.step)!==i);
+    bars.forEach((b,j)=>b.classList.toggle('active',j<=i));
+    $('guideTitle').textContent=steps[i].title;$('guideLead').textContent=steps[i].lead;$('guideNote').textContent=steps[i].note;
+    $('guideCount').textContent=`STEP ${i+1} OF 4`;
+    $('guideBack').hidden=i===0;$('guideNext').textContent=i===3?'Let’s play →':'Next →';
+    dialog.scrollTop=0;$('guideTitle').focus({preventScroll:true});
+  }
+  function open(){if(dialog.open)return;dialog.showModal();display(0);}
+  function close(){writeJSON(KEYS.seen,true);firstVisit=false;dialog.close();}
+  $('guideBack').onclick=()=>display(step-1);
+  $('guideNext').onclick=()=>step<3?display(step+1):close();
+  dialog.addEventListener('cancel',e=>{if(firstVisit)e.preventDefault();});
+  return {open,get firstVisit(){return firstVisit;}};
+})();
+$('helpBtn').onclick=Guide.open;
+
+if(round&&!round.done)showPlay();else showStart();
+if(Guide.firstVisit)Guide.open();
+})();
+</script>
+</body>
+</html>
