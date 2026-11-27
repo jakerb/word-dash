@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | Word Dash | `word-dash/` | https://word-dash.site/word-dash/ |
 | Reverse | `reverse/` | https://word-dash.site/reverse/ |
+| Password | `password/` | https://word-dash.site/password/ |
 
 To add a game: create a new subfolder with its own `index.html` (use relative paths), then add a card for it to the list in the root `index.html`. If the game uses a service worker, register it with a scope limited to its folder and give its caches a unique name prefix.
 
@@ -73,3 +74,24 @@ A pass-and-play party game for 2–12 players on one device.
 - **Audio** is captured as raw PCM through the Web Audio API (an AudioWorklet, with a ScriptProcessor fallback), so reversing works the same in every browser. Silence is trimmed and the volume normalised. The microphone is released after each recording. Recordings stay in memory for the current turn only and are never uploaded.
 - Scores are saved in `localStorage`, so an unfinished game can be resumed after a reload.
 - Recording requires HTTPS (GitHub Pages) or `localhost`.
+
+---
+
+## Password
+
+A single-player, levelled word puzzle. Each level asks you to set a password that meets a list of requirements before a countdown runs out.
+
+1. Each level lists requirements, for example **Must be 3 letters**, **Must contain an O** and **Must end with G**. Any real English word that meets them all counts (DOG, LOG, FOG…). First-time players see a three-step **How to play** guide, which can be reopened with **❔ How to play**.
+2. Requirements switch from ✗ to a green ✓ as you type.
+3. Press **Enter** to submit. If a requirement isn't met, the letter tiles turn red, the password shakes with **Password requirement not set**, the missed requirements turn red and the input clears. Words that aren't real are also rejected.
+4. Each password must be unique: from level 2 there's a **Must not be a password you've already used** requirement.
+5. Setting a password takes you up a level and resets the clock. Level 1 gives 60 seconds and each level after gives 2.5 seconds less, down to a minimum of 20. Words get longer (3 up to 9 letters) and the rules get harder: letter positions, letter pairs, vowel counts, double letters, banned letters and exact letter counts.
+6. When the clock runs out the game ends. You see how many passwords you set, one word that would have worked, and your best score.
+
+### Technical notes
+
+- **Words are live, with no hardcoded word list.** The game makes one [Datamuse](https://www.datamuse.com/api/) request per word length (3–9 letters) with frequency and part-of-speech data, and caches the result in `localStorage` for a week. Common, non-proper words become targets. Requirements are generated from a target word, so every level can be solved. The generator also counts how many words in the list satisfy the rules, so early levels have several answers and later ones have fewer (always at least two).
+- Common words from the cached lists are accepted instantly. Any other answer is checked against the [Free Dictionary API](https://dictionaryapi.dev/), because Datamuse returns any string you give it (even made-up words like "dgo"). If the dictionary can't be reached, the answer is rejected with a connection message rather than accepted.
+- Recent target words are remembered so they don't repeat across games. The best score is saved in `localStorage`.
+- The timer pauses while the tab is hidden or the How to play guide is open.
+- Works with the on-screen keyboard or a physical keyboard.

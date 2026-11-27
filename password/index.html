@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1022">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Password">
+<title>Password — Beat the Password Rules</title>
+<meta name="description" content="Password: think of a word that meets every requirement before the clock runs out. Each level adds harder rules and less time.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<style>
+:root{color-scheme:dark;--bg:#0c1022;--surface:#141a30;--surface-2:#1c2440;--border:#2d3653;--muted:#a2abc8;--text:#f5f6ff;--lime:#c0f96a;--green:#5bea9a;--yellow:#ffd36b;--red:#ff777d;--purple:#988bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse 55% 38% at 82% 5%,rgba(99,72,180,.18),transparent 75%),radial-gradient(ellipse 45% 38% at 0% 70%,rgba(80,191,141,.08),transparent 75%),var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;display:flex;flex-direction:column}
+button{font:inherit;touch-action:manipulation;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+button:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));width:min(900px,100%);margin:0 auto}
+.home{color:var(--muted);text-decoration:none;font-weight:800;font-size:14px;white-space:nowrap}
+.home:hover{color:var(--lime)}
+.brand{font-weight:1000;font-size:clamp(20px,3vw,26px);letter-spacing:-1px}
+.brand span{color:var(--lime)}
+.top-actions{display:flex;gap:8px}
+.chip-btn{border:1px solid #47526e;background:#252d48;border-radius:12px;color:var(--text);font-weight:850;font-size:13px;min-height:38px;padding:7px 12px;white-space:nowrap}
+
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:6px max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.card{width:min(560px,100%);background:var(--surface);border:1px solid var(--border);border-radius:24px;box-shadow:0 20px 70px rgba(0,0,0,.28);padding:clamp(20px,4vw,32px);text-align:center}
+.kicker{font-size:11px;color:var(--lime);font-weight:900;letter-spacing:1.8px;text-transform:uppercase;margin:0 0 10px}
+.card h1{font-size:clamp(26px,5vw,38px);letter-spacing:-1px;line-height:1.08;margin:0 0 10px}
+.lead{color:var(--muted);font-size:clamp(14px,2vw,16px);line-height:1.5;margin:0 0 20px}
+.lead strong{color:var(--text)}
+.btn{display:block;width:100%;border:0;border-radius:16px;min-height:56px;padding:14px 18px;font-weight:950;font-size:17px;background:var(--lime);color:#17200e;margin-top:10px}
+.btn:hover:not(:disabled){filter:brightness(1.06)}
+.btn:active:not(:disabled){transform:scale(.985)}
+.btn.secondary{background:#252d48;color:var(--text);border:1px solid #47526e}
+.msg{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4;margin:12px 0 0;text-align:left}
+.msg.error{background:#49292e;color:#ffd7da;border:1px solid #805064}
+.spinner{width:34px;height:34px;border-radius:50%;border:4px solid #34405d;border-top-color:var(--lime);animation:spin .9s linear infinite;margin:6px auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.source{color:#7d88a8;font-size:12px;margin:16px 0 0}
+.source a{color:inherit}
+.best-line{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:850;color:#d3dcf8;background:#1c2440;border:1px solid #34405b;border-radius:999px;padding:7px 14px;margin:0 0 6px}
+.best-line b{color:var(--lime)}
+.sample{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:6px;text-align:left}
+
+/* Play screen */
+.play{width:min(560px,100%);display:flex;flex-direction:column;gap:10px;align-self:stretch;justify-content:center}
+.hud{display:flex;gap:8px;justify-content:space-between}
+.stat{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:7px 10px;text-align:center}
+.stat small{display:block;font-size:10px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.stat b{font-size:22px;font-weight:1000;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.stat.level b{color:var(--lime)}
+.stat.time b{transition:color .2s}
+.stat.time.low b{color:var(--red);animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.55}}
+.bar{height:8px;border-radius:8px;background:#0f1428;border:1px solid #2d3653;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--lime));transform-origin:left;transition:background .2s}
+.bar.low i{background:var(--red)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:clamp(14px,3vw,20px);box-shadow:0 20px 70px rgba(0,0,0,.22)}
+.panel h2{margin:0 0 10px;font-size:15px;font-weight:950;letter-spacing:-.2px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel h2 span{font-size:11px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.reqs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.req{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:11px;background:#1c2440;border:1px solid #34405b;font-size:14px;font-weight:750;line-height:1.3;color:#d3dcf8;transition:background .15s,border-color .15s,color .15s}
+.req .ic{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:1000;background:#2c3654;color:#8c97b8}
+.req.ok{background:#183d31;border-color:#2f7357;color:#c9fbe0}
+.req.ok .ic{background:var(--green);color:#0c321d}
+.req.bad{background:#49292e;border-color:#a14e5a;color:#ffd7da}
+.req.bad .ic{background:var(--red);color:#38121a}
+.req.pop{animation:pop .25s}
+@keyframes pop{50%{transform:scale(1.025)}}
+
+.field{display:flex;align-items:center;gap:6px;justify-content:center;min-height:62px;padding:8px;border-radius:16px;background:#0f1428;border:1px solid #2d3653;flex-wrap:nowrap;overflow:hidden}
+.field.shake{animation:shake .45s}
+@keyframes shake{15%,55%{transform:translateX(-9px)}35%,75%{transform:translateX(9px)}90%{transform:translateX(-3px)}}
+.tile{--s:min(46px,calc((100vw - 90px) / var(--n,6)));width:var(--s);height:calc(var(--s) * 1.1);border-radius:10px;border:2px solid #47526e;background:#1c2440;display:grid;place-items:center;font-size:calc(var(--s) * .55);font-weight:1000;text-transform:uppercase;flex:none;transition:border-color .15s,background .15s}
+.tile.in{animation:tilein .12s}
+@keyframes tilein{from{transform:scale(.8)}}
+.tile.cursor{border-style:dashed;border-color:#3b4766;background:transparent}
+.tile.cursor::after{content:"";width:2px;height:50%;background:var(--lime);animation:blink 1s steps(2) infinite}
+.field.bad .tile:not(.cursor){border-color:var(--red);background:#3a2027;color:#ffd7da}
+.field.good .tile:not(.cursor){border-color:var(--green);background:#183d31;color:#c9fbe0}
+.field .ph{color:#5f6a8b;font-weight:800;font-size:14px}
+.status{min-height:22px;text-align:center;font-weight:900;font-size:14px;color:var(--muted)}
+.status.bad{color:var(--red)}
+.status.good{color:var(--green)}
+
+.kb{display:grid;gap:6px;user-select:none;-webkit-user-select:none}
+.kb-row{display:flex;gap:5px;justify-content:center}
+.key{flex:1;max-width:46px;min-height:50px;border:0;border-radius:9px;background:#2a3352;color:var(--text);font-weight:900;font-size:17px;padding:0;text-transform:uppercase}
+.key:active{background:#3a4570}
+.key.wide{max-width:72px;flex:1.6;font-size:13px}
+.key.enter{background:var(--lime);color:#17200e}
+
+.over-score{font-size:72px;font-weight:1000;letter-spacing:-3px;line-height:1;margin:6px 0 2px;color:var(--lime)}
+.answer{display:inline-block;font-size:24px;font-weight:1000;letter-spacing:4px;background:#1c2440;border:1px solid #34405b;border-radius:12px;padding:8px 16px;margin:4px 0 12px}
+.history{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 12px}
+.history span{font-size:12px;font-weight:900;letter-spacing:1px;padding:5px 9px;border-radius:999px;background:#183d31;color:#c9fbe0;border:1px solid #2f7357}
+
+/* How to play modal — same look as the other games. */
+.guide{position:fixed;inset:0;margin:auto;border:1px solid #485477;border-radius:24px;background:#141b32;color:#f5f6ff;box-shadow:0 28px 90px #0009;width:min(570px,calc(100vw - 24px));max-height:calc(100dvh - 26px);padding:0;overflow:auto;overscroll-behavior:contain}
+.guide::backdrop{background:rgba(6,10,24,.84);backdrop-filter:blur(7px)}
+.guide-inner{padding:clamp(17px,3vw,30px)}
+.guide-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.guide-kicker{font-size:11px;font-weight:900;letter-spacing:1.8px;text-transform:uppercase;color:var(--lime)}
+.guide-step{font-size:11px;color:#aebbdc;border:1px solid #3c4869;border-radius:50px;padding:6px 10px;white-space:nowrap}
+.guide-progress{display:flex;gap:6px;margin:12px 0 17px}
+.guide-progress span{height:5px;flex:1;border-radius:8px;background:#34405d}
+.guide-progress span.active{background:var(--lime)}
+.guide-title{font-size:clamp(25px,4vw,34px);line-height:1.05;font-weight:950;letter-spacing:-1.25px;margin:0 0 9px;outline:none}
+.guide-lead{color:#c4cde6;line-height:1.45;margin:0 0 10px;font-size:clamp(13px,1.6vw,16px)}
+.guide-tip{font-size:13px;line-height:1.4;color:#cdd6eb;padding:11px 13px;border-radius:9px;background:#27334f;margin:7px 0}
+.guide-tip strong{display:block;color:#fff;margin-bottom:3px}
+.guide-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;border-top:1px solid #34405d;padding-top:14px}
+.guide-note{font-size:12px;color:#aab7d6;line-height:1.4}
+.guide-buttons{display:flex;gap:9px;flex-shrink:0}
+.guide-back{border:1px solid #4a5674;color:#e0e8fb;background:#25304d;border-radius:12px;min-height:46px;padding:10px 17px;font-size:14px;font-weight:850}
+.guide-next{border:0;border-radius:12px;background:var(--lime);color:#17200e;font-size:14px;font-weight:950;min-height:46px;min-width:145px;padding:10px 18px}
+@media(max-width:520px){
+  .guide-footer{flex-direction:column;align-items:stretch}
+  .guide-buttons{width:100%}
+  .guide-back,.guide-next{flex:1;min-width:0}
+  .home-label{display:none}
+  .key{min-height:46px;font-size:15px}
+  .req{font-size:13px;padding:7px 10px}
+}
+@media(max-height:700px){
+  .key{min-height:42px}
+  .req{padding:6px 10px}
+  .stat b{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="All games">← <span class="home-label">Games</span></a>
+  <div class="brand" aria-label="Password">Pass<span>word</span></div>
+  <div class="top-actions">
+    <button class="chip-btn" id="helpBtn" type="button">❔ How to play</button>
+    <button class="chip-btn" id="quitBtn" type="button" hidden>End game</button>
+  </div>
+</header>
+
+<main class="stage" id="stage"></main>
+
+<dialog id="guide" class="guide" aria-labelledby="guideTitle">
+ <div class="guide-inner">
+  <div class="guide-top">
+   <span class="guide-kicker">🔒 Password · How to play</span>
+   <span class="guide-step" id="guideCount">STEP 1 OF 3</span>
+  </div>
+  <div class="guide-progress" id="guideProgress"><span></span><span></span><span></span></div>
+  <h2 class="guide-title" id="guideTitle" tabindex="-1"></h2>
+  <p class="guide-lead" id="guideLead"></p>
+  <div data-step="0">
+   <div class="guide-tip"><strong>Example: level 1</strong>Must be 3 letters · Must contain an O · Must end with G.<br>DOG, LOG and FOG would all work.</div>
+  </div>
+  <div data-step="1">
+   <div class="guide-tip"><strong>✓ Ticks as you type</strong>Each requirement turns green when the letters you've typed meet it.</div>
+   <div class="guide-tip"><strong>✗ Rejected</strong>Submit a word that misses a rule and the password shakes. The rule you missed turns red and the letters clear, so you can try again.</div>
+   <div class="guide-tip"><strong>📖 Real words only</strong>Your password has to be a real English word, and you can't use the same one twice in a game.</div>
+  </div>
+  <div data-step="2">
+   <div class="guide-tip"><strong>⏱ The clock resets each level</strong>Level 1 gives you 60 seconds. Every level after that gives you a little less.</div>
+   <div class="guide-tip"><strong>📈 Harder rules</strong>Words get longer and the rules get trickier, such as letter positions, vowel counts and letters you can't use.</div>
+   <div class="guide-tip"><strong>⌨️ Keyboard</strong>Tap the letters on screen or type on a keyboard. Enter submits and Backspace deletes.</div>
+  </div>
+  <div class="guide-footer">
+   <span class="guide-note" id="guideNote"></span>
+   <div class="guide-buttons">
+    <button type="button" class="guide-back" id="guideBack" hidden>← Back</button>
+    <button type="button" class="guide-next" id="guideNext">Next →</button>
+   </div>
+  </div>
+ </div>
+</dialog>
+
+<script>
+/*LOGIC-START*/
+// Pure game logic: word pools, requirement generation and checking. No DOM.
+const VOWELS='aeiou';
+const BLOCK=new Set(['ass','arse','anal','anus','bitch','boob','boobs','butt','cock','crap','cum','cunt','dick','dildo','dyke','fag','fuck','gay','homo','horny','jizz','nazi','nigga','nigger','orgasm','penis','piss','porn','pussy','rape','raped','rapist','semen','sex','sexy','shit','slut','sperm','spunk','tit','tits','twat','vagina','whore','wank','suicide','murder']);
+const ORD=n=>n+(n===1?'st':n===2?'nd':n===3?'rd':'th');
+const AN=c=>('aefhilmnorsx'.includes(c)?'an ':'a ')+c.toUpperCase();
+const TIMES=k=>k===2?'twice':k===3?'three times':k+' times';
+const vowelCount=w=>[...w].filter(c=>VOWELS.includes(c)).length;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+// Seconds on the clock for a level: 60s at level 1, 2.5s less each level, never under 20s.
+const roundTime=level=>Math.max(20,Math.round(62.5-level*2.5));
+// Word lengths a level can use. Starts at 3 and widens as levels go up.
+function lengthRange(level){const max=Math.min(9,3+Math.floor((level-1)/2));return [Math.max(3,max-2),max];}
+// Extra rules (on top of "Must be N letters"). 2 at level 1, up to 5.
+const ruleCount=level=>Math.min(5,2+Math.floor((level-1)/2));
+// How many different words in the dictionary should satisfy the rules, at least.
+const minSolutions=level=>level<=2?4:level<=5?3:2;
+
+// Each maker returns a rule built from the target word, or null if it can't apply.
+// group stops two rules covering the same thing; reveals lists letters it gives away.
+const MAKERS={
+  starts:{min:1,w:3,make:(w,used)=>used.has(w[0])?null:({group:'first',reveals:[w[0]],text:`Must start with ${w[0].toUpperCase()}`,test:x=>x[0]===w[0]})},
+  ends:{min:1,w:3,make:(w,used)=>used.has(w.at(-1))?null:({group:'last',reveals:[w.at(-1)],text:`Must end with ${w.at(-1).toUpperCase()}`,test:x=>x.at(-1)===w.at(-1)})},
+  contains:{min:1,w:4,make:(w,used)=>{const opts=[...new Set(w)].filter(c=>!used.has(c));if(!opts.length)return null;const c=rnd(opts);return {group:'has-'+c,reveals:[c],text:`Must contain ${AN(c)}`,test:x=>x.includes(c)};}},
+  vowels:{min:2,w:2,make:w=>{const k=vowelCount(w);return {group:'vowels',reveals:[],text:k===0?'Must not contain any vowels (A E I O U)':`Must contain exactly ${k} vowel${k===1?'':'s'} (A E I O U)`,test:x=>vowelCount(x)===k};}},
+  pair:{min:3,w:2,make:(w,used)=>{if(w.length<4)return null;const opts=[];for(let i=0;i<w.length-1;i++){if(!used.has(w[i])||!used.has(w[i+1]))opts.push(w.slice(i,i+2));}if(!opts.length)return null;const p=rnd(opts);return {group:'pair',reveals:[...p],text:`Must contain “${p.toUpperCase()}” together`,test:x=>x.includes(p)};}},
+  pos:{min:3,w:2,make:(w,used)=>{if(w.length<4)return null;const opts=[];for(let i=1;i<w.length-1;i++)if(!used.has(w[i]))opts.push(i);if(!opts.length)return null;const i=rnd(opts),c=w[i];return {group:'pos-'+i,reveals:[c],text:`${ORD(i+1)} letter must be ${c.toUpperCase()}`,test:x=>x[i]===c};}},
+  double:{min:3,w:2,make:w=>/(.)\1/.test(w)?{group:'double',reveals:[],text:'Must contain a double letter (like OO or LL)',test:x=>/(.)\1/.test(x)}:null},
+  startVowel:{min:4,w:1,make:w=>VOWELS.includes(w[0])?{group:'first',reveals:[],text:'Must start with a vowel',test:x=>VOWELS.includes(x[0])}:{group:'first',reveals:[],text:'Must start with a consonant',test:x=>!!x[0]&&!VOWELS.includes(x[0])}},
+  endVowel:{min:5,w:1,make:w=>VOWELS.includes(w.at(-1))?{group:'last',reveals:[],text:'Must end with a vowel',test:x=>VOWELS.includes(x.at(-1))}:null},
+  without:{min:4,w:2,make:(w,used)=>{const opts=[...'eaoitnsrlhdcu'].filter(c=>!w.includes(c)&&!used.has(c));if(!opts.length)return null;const c=rnd(opts.slice(0,5));return {group:'not-'+c,reveals:[],negative:true,text:`Must not contain the letter ${c.toUpperCase()}`,test:x=>!x.includes(c)};}},
+  repeat:{min:5,w:2,make:(w,used)=>{const counts={};for(const c of w)counts[c]=(counts[c]||0)+1;const opts=Object.keys(counts).filter(c=>counts[c]>=2&&!used.has(c));if(!opts.length)return null;const c=rnd(opts),k=counts[c];return {group:'has-'+c,reveals:[c],text:`Must use the letter ${c.toUpperCase()} exactly ${TIMES(k)}`,test:x=>[...x].filter(y=>y===c).length===k};}},
+  unique:{min:6,w:1,make:w=>w.length>=5&&new Set(w).size===w.length?{group:'unique',reveals:[],negative:true,text:'No letter can be used more than once',test:x=>new Set(x).size===x.length}:null},
+};
+
+function lengthRule(n){return {group:'length',text:`Must be ${n} letters`,test:x=>x.length===n};}
+function reuseRule(used){return {group:'reuse',negative:true,text:'Must not be a password you’ve already used',test:x=>!used.has(x)};}
+
+// One attempt at a rule set for a target word.
+function buildRules(word,level){
+  const rules=[lengthRule(word.length)],groups=new Set(['length']),revealed=new Set();
+  const want=ruleCount(level);
+  const types=Object.entries(MAKERS).filter(([,m])=>level>=m.min);
+  let guard=0,letterRules=0;
+  while(rules.length-1<want&&guard++<60){
+    // Weighted pick. Early levels give away more letters, later ones lean on vaguer rules.
+    const pool=[];for(const [k,m] of types){const late=['starts','ends','contains'].includes(k)&&level>=6?1:m.w;for(let i=0;i<late;i++)pool.push(k);}
+    const r=MAKERS[rnd(pool)].make(word,revealed);
+    if(!r||groups.has(r.group))continue;
+    if(r.group==='pair'&&r.reveals.some(c=>revealed.has(c))&&r.reveals.every(c=>revealed.has(c)))continue;
+    groups.add(r.group);r.reveals.forEach(c=>revealed.add(c));if(r.reveals.length)letterRules++;
+    rules.push(r);
+  }
+  // Always give at least one concrete letter so the puzzle has a foothold.
+  if(!letterRules)return null;
+  return rules;
+}
+
+const passes=(rules,x)=>rules.every(r=>r.test(x));
+
+// Choose a target word and rule set for a level. pools: {length: [{w,f,target}]} sorted by f desc.
+function makeRound(level,pools,usedTargets){
+  const [lo,hi]=lengthRange(level);
+  const lengths=[];for(let n=lo;n<=hi;n++)if(pools[n]&&pools[n].length)lengths.push(n);
+  // Weight toward the longer end of the range.
+  const weighted=lengths.flatMap((n,i)=>Array(i+1).fill(n));
+  let best=null;
+  for(let t=0;t<10;t++){
+    const n=rnd(weighted),pool=pools[n];
+    const top=pool.filter(e=>e.target&&!usedTargets.has(e.w)).slice(0,50+level*20);
+    if(!top.length)continue;
+    const word=rnd(top).w,dict=pool.filter(e=>e.common!==false).map(e=>e.w);
+    for(let a=0;a<25;a++){
+      const rules=buildRules(word,level);if(!rules)continue;
+      const solutions=dict.filter(x=>passes(rules,x)).length;
+      const score=Math.min(solutions,minSolutions(level))*10-Math.max(0,solutions-(level<=2?400:level<=5?60:20))*.05;
+      if(!best||score>best.score)best={word,rules,solutions,score};
+      if(solutions>=minSolutions(level)&&(level<=2||solutions<=(level<=5?60:20)))return best;
+    }
+  }
+  return best;
+}
+/*LOGIC-END*/
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const readJSON=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f;}catch(_){return f;}};
+const writeJSON=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}};
+const KEYS={seen:'password.seenGuide',best:'password.best',pools:'password.pools.v2',recent:'password.recentTargets'};
+const MAX_LEN=12;
+
+/* ---------- Words, live from Datamuse ----------
+   One request per word length (3–9 letters) with frequency and part-of-speech data.
+   Common, non-proper words become targets and are accepted instantly. Datamuse echoes back any
+   string (even "dgo"), so every other answer is checked against the Free Dictionary API.
+   Word lists are cached for a week. */
+const Words=(()=>{
+  const WEEK=7*864e5;
+  let pools=null;const checked=new Map();
+  async function getJSON(url,ms=9000){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+    try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(!Array.isArray(j))throw Error('Invalid reply');return j;}
+    finally{clearTimeout(t);}
+  }
+  function parse(list,n){
+    const seen=new Set(),out=[];
+    for(const item of list){
+      const w=String(item?.word||'').toLowerCase();
+      if(w.length!==n||!/^[a-z]+$/.test(w)||seen.has(w))continue;
+      seen.add(w);
+      const tags=item.tags||[];
+      const f=parseFloat((tags.find(t=>t.startsWith('f:'))||'f:0').slice(2))||0;
+      if(f<.05)continue;
+      const pos=tags.some(t=>t==='n'||t==='v'||t==='adj'||t==='adv');
+      const common=pos&&!tags.includes('prop')&&f>=1;
+      out.push({w,f,common,target:common&&!BLOCK.has(w)&&f>=2.5});
+    }
+    return out.sort((a,b)=>b.f-a.f);
+  }
+  async function fetchLength(n){
+    let err;
+    for(const [max,ms] of [[1000,10000],[500,8000]]){
+      try{return parse(await getJSON('https://api.datamuse.com/words?'+new URLSearchParams({sp:'?'.repeat(n),md:'fp',max:String(max)}),ms),n);}
+      catch(e){err=e;}
+    }
+    throw err;
+  }
+  async function load(onProgress){
+    if(pools)return pools;
+    const cached=readJSON(KEYS.pools,null);
+    const fresh=cached&&Date.now()-cached.at<WEEK;
+    if(fresh){pools=cached.pools;return pools;}
+    const lengths=[3,4,5,6,7,8,9];let done=0;
+    const results=await Promise.allSettled(lengths.map(n=>fetchLength(n).finally(()=>onProgress?.(++done/lengths.length))));
+    const next={};results.forEach((r,i)=>{if(r.status==='fulfilled'&&r.value.length)next[lengths[i]]=r.value;});
+    if(!next[3]||!next[4]){
+      if(cached?.pools){pools=cached.pools;return pools;}
+      throw Error(results.find(r=>r.status==='rejected')?.reason?.message||'No words returned');
+    }
+    pools=next;writeJSON(KEYS.pools,{at:Date.now(),pools});
+    return pools;
+  }
+  // Is this a real word? Uses the loaded lists first, then asks Datamuse.
+  // Returns true, false, or null when the dictionary couldn't be reached.
+  async function isWord(w){
+    if(pools?.[w.length]?.some(e=>e.w===w&&e.common))return true;
+    if(checked.has(w))return checked.get(w);
+    for(let attempt=0;attempt<2;attempt++){
+      const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);
+      try{
+        const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w),{signal:c.signal});
+        if(r.ok||r.status===404){const ok=r.ok;checked.set(w,ok);return ok;}
+      }catch(_){}finally{clearTimeout(t);}
+    }
+    return null;
+  }
+  return {load,isWord};
+})();
+
+/* ---------- Game state ---------- */
+let game=null;      // {level, used:Set, set:[], round, input, deadline, remaining, busy, failed:Set}
+let pools={},timerRAF=0,best=readJSON(KEYS.best,0);
+let recentTargets=new Set(readJSON(KEYS.recent,[]));
+
+function render(html){$('stage').innerHTML=html;}
+
+function showStart(){
+  stopTimer();game=null;$('quitBtn').hidden=true;
+  render(`<section class="card">
+    <p class="kicker">Beat the password rules</p>
+    <h1>Set a password before time runs out</h1>
+    <p class="lead">Every level gives you a list of password requirements. Think of a <strong>real word</strong> that meets all of them before the clock hits zero.</p>
+    <ul class="sample reqs" aria-label="Example requirements">
+      <li class="req ok"><span class="ic">✓</span>Must be 3 letters</li>
+      <li class="req ok"><span class="ic">✓</span>Must contain an O</li>
+      <li class="req bad"><span class="ic">✗</span>Must end with G</li>
+    </ul>
+    ${best?`<div class="best-line">🏆 Best: <b>${best}</b> password${best===1?'':'s'}</div>`:''}
+    <button class="btn" id="startBtn" type="button">Start level 1</button>
+    <p class="source">Words come live from <a href="https://www.datamuse.com/api/" target="_blank" rel="noopener noreferrer">Datamuse</a>.</p>
+  </section>`);
+  $('startBtn').onclick=startGame;
+}
+
+async function startGame(){
+  render(`<section class="card"><div class="spinner"></div><h1>Loading words</h1><p class="lead" id="loadText">Fetching words from Datamuse.</p></section>`);
+  try{
+    pools=await Words.load(p=>{const t=$('loadText');if(t)t.textContent=`Fetching words from Datamuse… ${Math.round(p*100)}%`;});
+  }catch(err){
+    render(`<section class="card"><p class="kicker">Couldn't load words</p><h1>No connection to the word list</h1>
+      <p class="lead">Password gets its words live from Datamuse, and that didn't work just now. Check your connection and try again.</p>
+      <p class="msg error">${esc(err?.message||err)}</p>
+      <button class="btn" id="retryBtn" type="button">Try again</button>
+      <button class="btn secondary" id="backBtn" type="button">Back</button></section>`);
+    $('retryBtn').onclick=startGame;$('backBtn').onclick=showStart;
+    return;
+  }
+  game={level:1,used:new Set(),set:[],input:'',busy:false,failed:new Set(),targets:new Set(recentTargets)};
+  $('quitBtn').hidden=false;
+  nextRound();
+}
+
+function nextRound(){
+  let round=makeRound(game.level,pools,game.targets);
+  if(!round){game.targets=new Set(game.used);round=makeRound(game.level,pools,game.targets);}
+  if(!round){showOver('Ran out of words');return;}
+  game.targets.add(round.word);
+  recentTargets.add(round.word);
+  writeJSON(KEYS.recent,[...recentTargets].slice(-400));recentTargets=new Set([...recentTargets].slice(-400));
+  if(game.used.size)round.rules.push(reuseRule(game.used));
+  game.round=round;game.input='';game.failed=new Set();game.busy=false;game.paused=false;
+  game.total=roundTime(game.level)*1000;game.remaining=game.total;
+  renderPlay();startTimer();
+}
+
+function renderPlay(){
+  const g=game,lvl=g.level;
+  render(`<section class="play" aria-label="Level ${lvl}">
+    <div class="hud">
+      <div class="stat level"><small>Level</small><b>${lvl}</b></div>
+      <div class="stat"><small>Passwords</small><b>${g.set.length}</b></div>
+      <div class="stat time" id="timeStat"><small>Time</small><b id="timeNum">${Math.ceil(g.remaining/1000)}</b></div>
+    </div>
+    <div class="bar" id="bar" role="progressbar" aria-label="Time left" aria-valuemin="0" aria-valuemax="${g.total/1000}"><i id="barFill"></i></div>
+    <div class="panel">
+      <h2>Create a new password <span>${g.round.rules.length} rules</span></h2>
+      <ul class="reqs" id="reqs">${g.round.rules.map((r,i)=>`<li class="req" data-i="${i}"><span class="ic" aria-hidden="true">✗</span><span>${esc(r.text)}</span></li>`).join('')}</ul>
+    </div>
+    <div class="field" id="field" aria-label="Your password" aria-live="polite"></div>
+    <div class="status" id="status" role="status"></div>
+    <div class="kb" id="kb">
+      ${['qwertyuiop','asdfghjkl','zxcvbnm'].map((row,i)=>`<div class="kb-row">${i===2?'<button class="key wide enter" type="button" data-k="Enter">Enter</button>':''}${[...row].map(c=>`<button class="key" type="button" data-k="${c}">${c}</button>`).join('')}${i===2?'<button class="key wide" type="button" data-k="Backspace" aria-label="Delete">⌫</button>':''}</div>`).join('')}
+    </div>
+  </section>`);
+  $('kb').addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k)press(k.dataset.k);});
+  drawInput();updateRules();
+}
+
+function drawInput(animateLast){
+  const f=$('field');if(!f)return;
+  const s=game.input,n=Math.max(s.length+1,6);
+  f.style.setProperty('--n',Math.min(n,MAX_LEN));
+  f.innerHTML=[...s].map((c,i)=>`<span class="tile${animateLast&&i===s.length-1?' in':''}">${esc(c)}</span>`).join('')+(s.length<MAX_LEN?'<span class="tile cursor" aria-hidden="true"></span>':'');
+  f.setAttribute('aria-label','Your password: '+(s?s.toUpperCase().split('').join(' '):'empty'));
+}
+
+// Live ticks. A rule is green once the current letters meet it; empty input shows no ticks.
+// Rules missed on the last submit stay red until the player starts typing again.
+function updateRules(){
+  const list=$('reqs');if(!list)return;
+  const x=game.input;
+  game.round.rules.forEach((r,i)=>{
+    const li=list.children[i],ok=x.length>0&&r.test(x);
+    const bad=!ok&&game.failed.has(i);
+    const was=li.classList.contains('ok');
+    li.classList.toggle('ok',ok);li.classList.toggle('bad',bad);
+    li.querySelector('.ic').textContent=ok?'✓':'✗';
+    if(ok&&!was){li.classList.remove('pop');void li.offsetWidth;li.classList.add('pop');}
+  });
+}
+
+function setStatus(text,kind){const s=$('status');if(!s)return;s.textContent=text;s.className='status'+(kind?' '+kind:'');}
+
+function press(k){
+  if(!game||!game.round||game.busy)return;
+  if(k==='Enter')return submit();
+  if(k==='Backspace'){game.input=game.input.slice(0,-1);}
+  else if(/^[a-z]$/.test(k)&&game.input.length<MAX_LEN){game.input+=k;}
+  else return;
+  if(game.failed.size){game.failed=new Set();}
+  setStatus('');
+  drawInput(k!=='Backspace');updateRules();
+}
+
+async function submit(){
+  const g=game,x=g.input;
+  if(!x){setStatus('Type a password first');return;}
+  const failed=new Set();g.round.rules.forEach((r,i)=>{if(!r.test(x))failed.add(i);});
+  if(failed.size)return reject(failed,'Password requirement not set');
+  g.busy=true;setStatus('Checking…');
+  const real=await Words.isWord(x);
+  if(game!==g||!g.round)return;
+  g.busy=false;
+  if(real===null)return reject(new Set(),'Couldn\u2019t reach the dictionary — check your connection');
+  if(!real)return reject(new Set(),'Not a real word — try another');
+  accept(x);
+}
+
+function reject(failed,message){
+  const g=game;g.failed=failed;g.busy=true;
+  updateRules();setStatus(message,'bad');
+  const f=$('field');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake','bad');
+  navigator.vibrate?.(120);
+  setTimeout(()=>{
+    if(game!==g||!g.round)return;
+    f.classList.remove('shake','bad');g.input='';g.busy=false;drawInput();updateRules();
+  },850);
+}
+
+function accept(x){
+  const g=game;stopTimer();g.busy=true;g.paused=true;
+  g.used.add(x);g.targets.add(x);g.set.push(x);
+  if(g.set.length>best){best=g.set.length;writeJSON(KEYS.best,best);}
+  updateRules();
+  $('field').classList.add('good');
+  setStatus(`🔒 Password set! On to level ${g.level+1}`,'good');
+  navigator.vibrate?.([30,40,30]);
+  setTimeout(()=>{if(game!==g)return;g.level++;nextRound();},1100);
+}
+
+/* ---------- Timer: resets each level, shorter at higher levels. Pauses when the tab is hidden. */
+let lastTick=0;
+function startTimer(){stopTimer();lastTick=performance.now();timerRAF=requestAnimationFrame(tick);}
+function stopTimer(){cancelAnimationFrame(timerRAF);timerRAF=0;}
+function tick(now){
+  if(!game||!game.round)return;
+  game.remaining-=Math.min(now-lastTick,250);
+  lastTick=now;
+  const secs=Math.max(0,Math.ceil(game.remaining/1000)),low=game.remaining<=5000;
+  const num=$('timeNum');if(num&&num.textContent!==String(secs))num.textContent=secs;
+  $('timeStat')?.classList.toggle('low',low);$('bar')?.classList.toggle('low',low);
+  const fill=$('barFill');if(fill)fill.style.transform=`scaleX(${Math.max(0,game.remaining/game.total)})`;
+  if(game.remaining<=0){showOver();return;}
+  timerRAF=requestAnimationFrame(tick);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!game?.round)return;
+  if(document.hidden)stopTimer();else if(!game.paused&&!$('guide').open)startTimer();
+});
+
+function showOver(reason){
+  stopTimer();
+  const g=game;if(!g)return showStart();
+  const n=g.set.length,isBest=n>0&&n>=best;
+  const answer=g.round?.word;
+  game=null;$('quitBtn').hidden=true;
+  render(`<section class="card">
+    <p class="kicker">${esc(reason||'Time’s up')}</p>
+    <h1>${n?`You set ${n} password${n===1?'':'s'}`:'No passwords set'}</h1>
+    <div class="over-score">${n}</div>
+    <p class="lead">${isBest?'🏆 New best score!':`Best: <strong>${best}</strong>`} · You reached level <strong>${g.level}</strong></p>
+    ${answer?`<p class="lead" style="margin:0">One password that would have worked:</p><div class="answer">${esc(answer.toUpperCase())}</div>`:''}
+    ${n?`<p class="lead" style="margin:0 0 6px">Your passwords:</p><div class="history">${g.set.map(w=>`<span>${esc(w.toUpperCase())}</span>`).join('')}</div>`:''}
+    <button class="btn" id="againBtn" type="button">Play again</button>
+    <button class="btn secondary" id="menuBtn" type="button">Menu</button>
+  </section>`);
+  $('againBtn').onclick=startGame;$('menuBtn').onclick=showStart;$('againBtn').focus();
+}
+
+document.addEventListener('keydown',e=>{
+  if($('guide').open||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(!game?.round)return;
+  const k=e.key==='Enter'?'Enter':e.key==='Backspace'?'Backspace':e.key.length===1?e.key.toLowerCase():'';
+  if(!k)return;
+  if(k==='Enter'||k==='Backspace'||/^[a-z]$/.test(k)){e.preventDefault();press(k);}
+});
+
+$('quitBtn').onclick=()=>{if(game&&confirm('End this game?'))showOver('Game ended');};
+
+/* ---------- How to play ---------- */
+const Guide=(()=>{
+  const steps=[
+    {title:'Set a password that follows the rules',lead:'Each level lists password requirements. Type a real word that meets every one of them.',note:'Any word that fits counts, not just one answer.'},
+    {title:'Watch the rules tick off',lead:'Requirements switch from ✗ to ✓ as you type. Press Enter when they’re all green.',note:'A wrong password clears, so you can try again.'},
+    {title:'Beat the clock, level up',lead:'Set the password before time runs out to reach the next level. Miss it and the game ends.',note:'How many passwords can you set?'},
+  ];
+  const dialog=$('guide'),pages=[...dialog.querySelectorAll('[data-step]')],bars=[...$('guideProgress').children];
+  let step=0,firstVisit=!readJSON(KEYS.seen,false),resume=false;
+  function display(i){
+    step=i;
+    pages.forEach(p=>p.hidden=Number(p.dataset.step)!==i);
+    bars.forEach((b,j)=>b.classList.toggle('active',j<=i));
+    $('guideTitle').textContent=steps[i].title;$('guideLead').textContent=steps[i].lead;$('guideNote').textContent=steps[i].note;
+    $('guideCount').textContent=`STEP ${i+1} OF 3`;
+    $('guideBack').hidden=i===0;$('guideNext').textContent=i===2?'Let’s play →':'Next →';
+    dialog.scrollTop=0;$('guideTitle').focus({preventScroll:true});
+  }
+  function open(){
+    if(dialog.open)return;
+    resume=!!(game?.round&&!game.paused);if(resume)stopTimer();
+    dialog.showModal();display(0);
+  }
+  function close(){writeJSON(KEYS.seen,true);firstVisit=false;dialog.close();}
+  dialog.addEventListener('close',()=>{if(resume&&game?.round){resume=false;startTimer();}});
+  $('guideBack').onclick=()=>display(step-1);
+  $('guideNext').onclick=()=>step<2?display(step+1):close();
+  dialog.addEventListener('cancel',e=>{if(firstVisit)e.preventDefault();});
+  return {open,get firstVisit(){return firstVisit;}};
+})();
+$('helpBtn').onclick=Guide.open;
+
+showStart();
+if(Guide.firstVisit)Guide.open();
+</script>
+</body>
+</html>
