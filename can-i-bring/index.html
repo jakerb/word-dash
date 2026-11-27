@@ -74,7 +74,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .stat small{display:block;font-size:10px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
 .stat b{font-size:20px;font-weight:1000;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .stat.points b{color:var(--lime)}
-.intro{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);font-weight:750;line-height:1.3}
+.intro{font-size:13px;color:var(--muted);font-weight:750;line-height:1.3}
 .intro b{color:var(--text)}
 .badge{flex:none;font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:#262448;border:1px solid #4a4380;color:#d8d3ff}
 .hints{background:#262448;border:1px solid #4a4380;border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.4;color:#e4e0ff;display:grid;gap:3px}
@@ -105,19 +105,22 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .ask input{flex:1;min-width:0;min-height:52px;border-radius:14px;border:1px solid #3b4766;background:#0f1428;color:var(--text);padding:10px 14px;font-size:18px;font-weight:800}
 .ask input::placeholder{color:#66718f;font-weight:700}
 .ask button{flex:none;border:0;border-radius:14px;min-height:52px;min-width:84px;padding:0 18px;background:var(--lime);color:#17200e;font-weight:950;font-size:17px}
-.actions{display:grid;gap:7px}
-.actions .btn{margin:0;min-height:50px}
-.actions .row{display:flex;gap:7px}
-.actions .row .btn{flex:1;min-height:44px;font-size:15px}
-.actions small{font-weight:800;opacity:.75}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tool-btns{display:flex;gap:6px}
+.tools .chip-btn{min-height:36px;padding:6px 11px}
+.tools small{font-weight:800;opacity:.75}
+.hint-short{display:none}
+@media(max-width:360px){.hint-long{display:none}.hint-short{display:inline}.tools .chip-btn{padding:6px 9px}}
+.btn.solve{margin:0;min-height:48px}
 
 /* Lock the play screen to the visible viewport so the input and buttons stay on screen
    (including when the phone keyboard opens). The word board takes the space left over and scrolls. */
 body.playing{height:var(--app-h,100dvh);min-height:0;overflow:hidden}
 body.playing .stage{min-height:0;align-items:stretch;padding-top:2px}
 body.playing .play{min-height:0}
-body.playing .hud,body.playing .intro,body.playing .hints,body.playing .status,body.playing .ask,body.playing .actions{flex:none}
-body.kb-open .top,body.kb-open .hud,body.kb-open .intro,body.kb-open .actions{display:none}
+/* The word input is always the last thing on screen, so it sits right above the phone keyboard. */
+body.playing .hud,body.playing .intro,body.playing .tools,body.playing .hints,body.playing .status,body.playing .solve,body.playing .ask{flex:none}
+body.kb-open .top,body.kb-open .hud,body.kb-open .intro,body.kb-open .tools,body.kb-open .solve{display:none}
 body.kb-open .stage{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:8px}
 
 /* End of round */
@@ -187,9 +190,15 @@ body.kb-open .stage{padding-top:max(8px,env(safe-area-inset-top));padding-bottom
   .vrow b{font-size:18px}
 }
 @media(max-height:700px){
-  .actions .btn{min-height:44px}
-  .actions .row .btn{min-height:40px}
+  .btn.solve{min-height:44px}
   .ask input,.ask button{min-height:46px}
+}
+@media(max-width:360px){
+  .hud{gap:4px}
+  .stat{padding:4px 3px;gap:3px}
+  .stat small{font-size:8px;letter-spacing:.3px}
+  .stat b{font-size:14px}
+  .stat.points{flex:1.35}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
 </style>
@@ -679,13 +688,21 @@ function showPlay(){
       <div class="stat points"><small>Points</small><b id="pointsNum">${potential(r)}</b></div>
       <div class="stat"><small>Streak</small><b>${stats.streak}</b></div>
     </div>
-    <div class="intro"><span>🎉 There’s a secret rule about what you can bring. <b>Work it out!</b></span><span class="badge">${DIFF_LABEL[r.diff]}</span></div>
+    <div class="intro">🎉 There’s a secret rule about what you can bring. <b>Work it out!</b></div>
+    <div class="tools">
+      <span class="badge">${DIFF_LABEL[r.diff]}</span>
+      <span class="tool-btns">
+        <button class="chip-btn" type="button" id="hintBtn">💡 <span class="hint-long">Get a hint</span><span class="hint-short">Hint</span> <small>−${SCORE.hint}</small></button>
+        <button class="chip-btn" type="button" id="revealBtn">Reveal rule</button>
+      </span>
+    </div>
     <div class="hints" id="hints" ${r.hintTexts.length?'':'hidden'}>${r.hintTexts.map(t=>`<div>💡 ${esc(t)}</div>`).join('')}</div>
     <div class="board" id="board">
       <div class="col yes"><h2>✓ Invited <span id="yesCount"></span></h2><ul class="words" id="yesList" aria-live="polite"></ul></div>
       <div class="col no"><h2>✕ Not Invited <span id="noCount"></span></h2><ul class="words" id="noList" aria-live="polite"></ul></div>
     </div>
     <div class="status" id="status" role="status"></div>
+    <button class="btn purple solve" type="button" id="solveBtn">I’ve solved it!</button>
     <form class="ask" id="askForm" autocomplete="off">
       <label for="wordInput">Can I bring...</label>
       <div class="ask-row">
@@ -693,13 +710,6 @@ function showPlay(){
         <button type="submit" id="askBtn">Ask</button>
       </div>
     </form>
-    <div class="actions">
-      <button class="btn purple" type="button" id="solveBtn">I’ve solved it!</button>
-      <div class="row">
-        <button class="btn secondary" type="button" id="hintBtn">💡 Get a hint <small>−${SCORE.hint}</small></button>
-        <button class="btn secondary" type="button" id="revealBtn">Reveal rule</button>
-      </div>
-    </div>
   </section>`,true);
   drawBoard();
   $('askForm').onsubmit=e=>{e.preventDefault();ask();};
