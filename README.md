@@ -8,6 +8,16 @@
 | Reverse | `reverse/` | https://word-dash.site/reverse/ |
 | Password | `password/` | https://word-dash.site/password/ |
 | Can I Bring? | `can-i-bring/` | https://word-dash.site/can-i-bring/ |
+| Word Factory | `word-factory/` | https://word-dash.site/word-factory/ |
+| Reverse Pattern | `reverse-pattern/` | https://word-dash.site/reverse-pattern/ |
+| Word Safe | `word-safe/` | https://word-dash.site/word-safe/ |
+| The Forbidden Letter | `forbidden-letter/` | https://word-dash.site/forbidden-letter/ |
+| Double Agent | `double-agent/` | https://word-dash.site/double-agent/ |
+| Word Harvest | `word-harvest/` | https://word-dash.site/word-harvest/ |
+| The Perfect Guess | `perfect-guess/` | https://word-dash.site/perfect-guess/ |
+| Word Battle | `word-battle/` | https://word-dash.site/word-battle/ |
+| Overlap | `overlap/` | https://word-dash.site/overlap/ |
+| Blackout | `blackout/` | https://word-dash.site/blackout/ |
 
 To add a game: create a new subfolder with its own `index.html` (use relative paths), then add a card for it to the list in the root `index.html`. If the game uses a service worker, register it with a scope limited to its folder and give its caches a unique name prefix.
 
@@ -126,3 +136,64 @@ Rules cycle through a shuffled bag per difficulty, avoid the same family twice i
 - **Typed words are checked with the [Free Dictionary API](https://dictionaryapi.dev/).** Datamuse returns any string you give it, so it can't tell real words from made-up ones. Common words from the cached lists are accepted instantly. A failed lookup shows "We couldn't check that word right now" and never counts as Not Invited.
 - **The six "I've solved it!" words are chosen to rule out other explanations.** The game finds every other rule that fits all the words on the board, then picks words those rules would get wrong.
 - The rule lives in the browser, so it can be found with developer tools. That's fine for casual play and streaming.
+
+---
+
+## The ten solo games
+
+Word Factory, Reverse Pattern, Word Safe, The Forbidden Letter, Double Agent, Word Harvest, The Perfect Guess, Word Battle, Overlap and Blackout come from `docs/word-dash-ten-game-specification.md` (outside the site folder). They're all single-player and built the same way as Can I Bring?: one `index.html` per folder with inline CSS and plain JavaScript, a first-visit **How to play** guide (reopen it with **❔**), a mute button, a back link and the shared navy/lime/purple look. Every game saves its current round or run, stats and settings in `localStorage`, so a refresh carries on where you left off.
+
+### Shared behaviour
+
+- **One word pool for every game.** Fifteen Datamuse requests, cached for a week under `wordgames.pool.v2` and shared by all ten games:
+  - eight spelling queries (`???` … `??????????`) give words of every length;
+  - seven "nouns often described as *red / young / long / high / hot / great / small*" queries (`rel_jja`) bring in about 500 everyday nouns (CAT, HOUSE, PAPER…).
+  The spelling queries alone are heavily skewed to words starting with A, P and S and miss most everyday words, so games prefer the everyday nouns for answers and targets.
+- **Typed words are checked with the Free Dictionary API.** Very common pool words (frequency ≥ 4 per million) are accepted instantly; everything else is looked up. Results are cached under `wordgames.dict`. A failed lookup is "unavailable": it never costs points, lives or a turn, and the same word can be retried.
+- **Answers are confirmed before a round starts.** Each game's target, witness or seed is looked up with the dictionary (not just the pool) before play begins. If the dictionary doesn't answer, the game shows **Try again** rather than starting with an unchecked word.
+- **Friendly content.** Offensive words are refused as input and never used as answers. Blackout also skips sentences that mention drink, drugs, violence, religion or similar topics.
+- **No timers.** Every game is untimed.
+
+| Game | How it works | Scoring |
+| --- | --- | --- |
+| Word Factory | A machine applies a secret transformation (reverse, rotate, sort, drop vowels, letter shifts, alternate letters, swapped pairs, reversed halves, vowels → \*). Expert machines apply two in a row. Two examples are chosen so that look-alike machines are ruled out where possible. Feed it real words, then predict its output for three new words. | 1,000 − 20 per experiment − 150 per failed prediction, minimum 100 on a solve |
+| Reverse Pattern | You see the answer and a marker pattern (● correct position, ◐ wrong position, ✕ not present). Find any real word that would produce it. Repeated letters are scored the standard way (exact matches first). | 1,000 − 50 per non-matching guess, minimum 100 |
+| Word Safe | Find one word that matches every lock: letters, vowels, different letters, double letters, repeated letters, letters from A–M, and the alphabet sum (Hard). Easy 2–3 locks, Normal 4, Hard 5. | 1,000 − 50 per miss, minimum 100 |
+| The Forbidden Letter | Answer a spelling challenge, then ban one of your word's letters forever. Three lives. A challenge is only offered if a known unused word still fits it. When none can be found, the run ends with "No more challenges available". | 100 per challenge |
+| Double Agent | Two secret words of the same length. Every guess shows how many letters it shares with each (letters count up to the number of times they appear in both). Easy also counts letters in the exact spot. Includes letter notes. Easy 4 letters / 20 guesses, Normal 5 / 18, Hard 6 / 14. | 1,000 − 40 per guess, minimum 100 |
+| Word Harvest | Make words of 3+ letters from a 6–9 letter seed, using each letter as often as it appears. No "100%" total is claimed. Milestones at 5, 10, 20 and 30 words. | 10 per letter |
+| The Perfect Guess | Each letter costs 1–5 coins (fixed per run). You start with 60 coins. Each challenge has a spending limit. Too-expensive words are a free price check. A wrong affordable word costs a life. | 100 per challenge + coins left |
+| Word Battle | Words are attacks: 2 damage per letter (max 24) plus upgrades, doubled if they match the monster's weakness. Monsters hit back if still standing. Once per fight a palindrome halves the next hit. Three monsters per stage, then choose +2 attack, +10 max health or a heal. Words can't be reused in a run. | 100 per monster + 50 per stage |
+| Overlap | LEFT + ? + RIGHT. Find a middle word that makes a closed compound with both sides (SUN + FLOWER + POT). Any middle word that works is accepted. Hints: length, then first letter. | 1,000 − 50 per miss − 100 per hint, minimum 100 |
+| Blackout | A Wiktionary example sentence (8–20 words) is hidden behind blocks. Small grammar words start visible. Guess words to reveal every place they appear. Hints: the dictionary meaning, then reveal a word. | 1,000 − 20 per miss − 100 per hint, minimum 100 |
+
+### Puzzle sources and limits
+
+- **Overlap** looks for middle words with Datamuse (`*word` and `word*`), keeps compounds whose two halves are common real words, and confirms both joined words with the dictionary. Most middle words don't work, so each preparation tries several within about 14 requests. While you play, it prepares up to two spare puzzles in the background. Middle words that didn't work are remembered for a week. If none is found, you see **Try again**.
+- **Blackout** uses example sentences from the Free Dictionary API, which serves [Wiktionary](https://en.wiktionary.org/) content under CC BY-SA 3.0. The end screen credits the source entry. It takes single, complete sentences only, with no names, numbers or quotes. Words the sentence contains are accepted without a separate dictionary lookup, so inflections like PLAYED always work (an exception to the usual rule). Sentences are never invented.
+- Datamuse's lists aren't a complete dictionary, so "no more challenges" and "spent out" endings in The Forbidden Letter and The Perfect Guess mean the game couldn't find one, not that none exists.
+
+### Analytics
+
+Each game pushes events to the existing GTM `dataLayer` (`GTM-NL6R6X24`). No words, guesses or answers are ever sent, and gameplay never waits for analytics. Every event has `game_id` (the folder name) and `mode: "solo"`.
+
+| Event | When | Extra parameters |
+| --- | --- | --- |
+| `game_start` | The first round or run of a visit | `difficulty` |
+| `replay` | Next round, or a new run after one ends | `difficulty`, `replay_type` |
+| `round_start` | A puzzle is ready, or a new challenge / monster appears | `difficulty`, `round_index`, `preparation_ms`, `cache_hit` |
+| `round_complete` | A puzzle is solved, or a challenge, monster or milestone is cleared | `difficulty`, `round_index`, `score`, `attempts`, `hints_used`, `active_duration_ms` |
+| `round_end` | A puzzle ends (puzzle games). `outcome` is `solved`, `revealed`, `lives_exhausted` or `abandoned` | as above, plus `outcome` |
+| `game_over` | A run ends (Forbidden Letter, Perfect Guess, Harvest, Battle) | `difficulty`, `outcome`, `score`, `rounds_completed`, `active_duration_ms` |
+| `hint_used` | A hint is given (Overlap, Blackout) | `difficulty`, `hint_type` |
+| `help_open` | How to play opens | `entry_point` (`first_visit` or `help_button`) |
+| `api_error` | First word-service failure on a page | `provider`, `operation`, `error_type` |
+
+`active_duration_ms` pauses while the tab is hidden and while a word is being checked. Terminal events are flagged in the saved round so a refresh can't send them twice.
+
+**GTM setup still needed:** these events only reach GA4 once GTM has tags for them. Do this in GTM:
+1. Create a **Custom Event** trigger matching `game_start|replay|round_start|round_complete|round_end|game_over|hint_used|help_open|api_error` (use regex matching).
+2. Create **Data Layer Variables** for `game_id`, `mode`, `difficulty`, `round_index`, `score`, `attempts`, `hints_used`, `active_duration_ms`, `outcome`, `rounds_completed`, `preparation_ms`, `cache_hit`, `replay_type`, `hint_type`, `entry_point`, `provider`, `operation` and `error_type`.
+3. Create a **GA4 Event** tag with Event Name `{{Event}}`, add those variables as event parameters, and fire it on the trigger.
+4. In GA4, register the parameters you want to report on as custom dimensions (or metrics for `score`, `attempts` and `active_duration_ms`).
+5. Check it in GTM Preview and GA4 DebugView.

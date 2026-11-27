@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google Tag Manager -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NL6R6X24"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+</script>
+<!-- End Google Tag Manager -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0c1022">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Word Harvest">
+<title>Word Harvest — How many words can you grow?</title>
+<meta name="description" content="Word Harvest: make as many real words as you can from the letters of one long word. Longer words score more.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<style>
+:root{color-scheme:dark;--bg:#0c1022;--surface:#141a30;--surface-2:#1c2440;--border:#2d3653;--muted:#a2abc8;--text:#f5f6ff;--lime:#c0f96a;--green:#5bea9a;--yellow:#ffd36b;--red:#ff777d;--purple:#988bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse 55% 38% at 82% 5%,rgba(99,72,180,.18),transparent 75%),radial-gradient(ellipse 45% 38% at 0% 70%,rgba(80,191,141,.08),transparent 75%),var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;display:flex;flex-direction:column}
+button,input{font:inherit;touch-action:manipulation}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));width:min(900px,100%);margin:0 auto}
+.home{color:var(--muted);text-decoration:none;font-weight:800;font-size:14px;white-space:nowrap}
+.home:hover{color:var(--lime)}
+.brand{font-weight:1000;font-size:clamp(20px,3vw,26px);letter-spacing:-1px;white-space:nowrap}
+.brand span{color:var(--lime)}
+.top-actions{display:flex;gap:8px}
+.chip-btn{border:1px solid #47526e;background:#252d48;border-radius:12px;color:var(--text);font-weight:850;font-size:13px;min-height:38px;padding:7px 12px;white-space:nowrap}
+
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:6px max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.card{width:min(560px,100%);background:var(--surface);border:1px solid var(--border);border-radius:24px;box-shadow:0 20px 70px rgba(0,0,0,.28);padding:clamp(20px,4vw,32px);text-align:center}
+.kicker{font-size:11px;color:var(--lime);font-weight:900;letter-spacing:1.8px;text-transform:uppercase;margin:0 0 10px}
+.card h1{font-size:clamp(28px,5vw,40px);letter-spacing:-1px;line-height:1.08;margin:0 0 10px}
+.lead{color:var(--muted);font-size:clamp(14px,2vw,16px);line-height:1.5;margin:0 0 18px}
+.lead strong{color:var(--text)}
+.btn{display:block;width:100%;border:0;border-radius:16px;min-height:56px;padding:14px 18px;font-weight:950;font-size:17px;background:var(--lime);color:#17200e;margin-top:10px}
+.btn:hover:not(:disabled){filter:brightness(1.06)}
+.btn:active:not(:disabled){transform:scale(.985)}
+.btn.secondary{background:#252d48;color:var(--text);border:1px solid #47526e}
+.btn.purple{background:var(--purple);color:#17142a}
+.link{background:none;border:0;color:#c9d2eb;text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:750;padding:12px 6px 2px}
+.link:hover{color:var(--lime)}
+.msg{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4;margin:12px 0 0;text-align:left}
+.msg.error{background:#49292e;color:#ffd7da;border:1px solid #805064}
+.spinner{width:34px;height:34px;border-radius:50%;border:4px solid #34405d;border-top-color:var(--lime);animation:spin .9s linear infinite;margin:6px auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.source{color:#7d88a8;font-size:12px;margin:16px 0 0;line-height:1.5}
+.source a{color:inherit}
+
+/* Start screen */
+.diffs{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:6px;margin:0 0 6px}
+.diff{border:1px solid #47526e;background:#252d48;color:var(--text);border-radius:12px;min-height:44px;font-weight:900;font-size:14px;padding:6px}
+.diff[aria-pressed="true"]{background:var(--lime);color:#17200e;border-color:var(--lime)}
+.diff-desc{color:var(--muted);font-size:13px;min-height:36px;margin:4px 0 4px;line-height:1.4}
+.label{font-size:11px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin:0 0 8px;text-align:left}
+.pills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0 0}
+.pill{font-size:12px;font-weight:850;padding:6px 10px;border-radius:999px;background:#1c2440;border:1px solid #34405b;color:#d3dcf8}
+.pill b{color:var(--lime)}
+.example{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 18px;padding:14px;border-radius:16px;background:#1c2440;border:1px solid #34405b}
+.example small{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:900;color:var(--muted)}
+
+/* Letter tiles */
+.tiles{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.tile{width:var(--t,38px);height:var(--t,38px);border-radius:9px;display:grid;place-items:center;font-weight:1000;font-size:calc(var(--t,38px)*.5);text-transform:uppercase;background:#252d48;border:1px solid #47526e;color:var(--text);position:relative;line-height:1}
+.tile.g{background:#1f6b45;border-color:#38a46d;color:#eafff2}
+.tile.y{background:#7a5f1c;border-color:#c79a2c;color:#fff6dc}
+.tile.x{background:#2a3045;border-color:#3e4762;color:#a9b2cc}
+.tile.lime{background:var(--lime);border-color:var(--lime);color:#17200e}
+.tile.p{background:#3a3470;border-color:#6c62c9;color:#ece9ff}
+.tile.r{background:#5a2a33;border-color:#a14b5a;color:#ffe3e5}
+.tile.empty{background:transparent;border-style:dashed}
+.tile sup{position:absolute;right:2px;bottom:1px;font-size:calc(var(--t,38px)*.24);font-weight:900;opacity:.8}
+
+/* Play screen */
+.play{width:min(640px,100%);display:flex;flex-direction:column;gap:8px;align-self:stretch}
+.hud{display:flex;gap:6px}
+.stat{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:5px 8px;text-align:center;min-width:0}
+.stat small{display:block;font-size:10px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.stat b{font-size:20px;font-weight:1000;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.stat.points b{color:var(--lime)}
+.stat.bad b{color:var(--red)}
+.intro{font-size:13px;color:var(--muted);font-weight:750;line-height:1.3}
+.intro b{color:var(--text)}
+.badge{flex:none;font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:#262448;border:1px solid #4a4380;color:#d8d3ff}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tool-btns{display:flex;gap:6px}
+.tools .chip-btn{min-height:36px;padding:6px 11px}
+.tools small{font-weight:800;opacity:.75}
+.hints{background:#262448;border:1px solid #4a4380;border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.4;color:#e4e0ff;display:grid;gap:3px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:12px}
+.scroll{flex:1 1 0;min-height:90px;overflow-y:auto;overscroll-behavior:contain}
+.list-title{font-size:11px;font-weight:950;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+.empty-note{color:#7d88a8;font-size:13px;text-align:center;padding:14px 6px;margin:0}
+.status{min-height:20px;text-align:center;font-weight:900;font-size:15px;color:var(--muted)}
+.status.yes{color:var(--green)}
+.status.no{color:var(--red)}
+.status.warn{color:var(--yellow)}
+.ask label{display:block;font-size:13px;font-weight:950;color:var(--lime);letter-spacing:.3px;margin:0 0 5px}
+.ask-row{display:flex;gap:8px}
+.ask input{flex:1;min-width:0;min-height:52px;border-radius:14px;border:1px solid #3b4766;background:#0f1428;color:var(--text);padding:10px 14px;font-size:18px;font-weight:800;text-transform:uppercase}
+.ask input::placeholder{color:#66718f;font-weight:700;text-transform:none}
+.ask button{flex:none;border:0;border-radius:14px;min-height:52px;min-width:84px;padding:0 18px;background:var(--lime);color:#17200e;font-weight:950;font-size:17px}
+.ask .extra{font-size:12px;color:var(--muted);font-weight:800;margin:5px 0 0;min-height:16px}
+.ask.shake .ask-row{animation:shake .45s}
+@keyframes shake{15%,55%{transform:translateX(-9px)}35%,75%{transform:translateX(9px)}90%{transform:translateX(-3px)}}
+.new{animation:arrive .5s ease-out}
+@keyframes arrive{0%{transform:translateY(-8px) scale(.94);opacity:0}60%{opacity:1}100%{transform:none}}
+.btn.solve{margin:0;min-height:48px}
+.hint-short{display:none}
+
+/* Lock the play screen to the visible viewport so the input stays on screen when the phone keyboard opens. */
+body.playing{height:var(--app-h,100dvh);min-height:0;overflow:hidden}
+body.playing .stage{min-height:0;align-items:stretch;padding-top:2px}
+body.playing .play{min-height:0}
+body.playing .play>*{flex:none}
+body.playing .play>.scroll{flex:1 1 0}
+body.kb-open .top,body.kb-open .hud,body.kb-open .intro,body.kb-open .tools,body.kb-open .kb-hide{display:none}
+body.kb-open .stage{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:8px}
+
+/* End of round */
+.answer-box{font-size:clamp(18px,3.4vw,22px);font-weight:950;line-height:1.3;letter-spacing:-.3px;background:#1c2440;border:2px solid var(--lime);border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.answer-box small{display:block;font-size:12px;color:var(--muted);font-weight:800;letter-spacing:0;margin-top:6px}
+.award{font-size:56px;font-weight:1000;letter-spacing:-2px;line-height:1;color:var(--lime);margin:4px 0}
+
+/* Dialogs — same look as the other games. */
+.guide{position:fixed;inset:0;margin:auto;border:1px solid #485477;border-radius:24px;background:#141b32;color:#f5f6ff;box-shadow:0 28px 90px #0009;width:min(570px,calc(100vw - 24px));max-height:calc(100dvh - 26px);padding:0;overflow:auto;overscroll-behavior:contain}
+.guide::backdrop{background:rgba(6,10,24,.84);backdrop-filter:blur(7px)}
+.guide-inner{padding:clamp(17px,3vw,30px)}
+.guide-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.guide-kicker{font-size:11px;font-weight:900;letter-spacing:1.8px;text-transform:uppercase;color:var(--lime)}
+.guide-step{font-size:11px;color:#aebbdc;border:1px solid #3c4869;border-radius:50px;padding:6px 10px;white-space:nowrap}
+.guide-progress{display:flex;gap:6px;margin:12px 0 17px}
+.guide-progress span{height:5px;flex:1;border-radius:8px;background:#34405d}
+.guide-progress span.active{background:var(--lime)}
+.guide-title{font-size:clamp(25px,4vw,34px);line-height:1.05;font-weight:950;letter-spacing:-1.25px;margin:0 0 9px;outline:none}
+.guide-lead{color:#c4cde6;line-height:1.45;margin:0 0 10px;font-size:clamp(13px,1.6vw,16px)}
+.guide-feature{border:1px solid #34425f;background:#1c2642;border-radius:14px;padding:14px;margin:12px 0}
+.guide-feature h3{font-size:12px;font-weight:950;letter-spacing:1px;color:#dce6fb;text-transform:uppercase;margin:0 0 8px}
+.guide-feature p{margin:0;font-size:14px;line-height:1.55;color:#c7d2ed}
+.guide-feature strong{color:#fff}
+.guide-flow{display:grid;gap:6px;margin:12px 0}
+.guide-flow div{display:flex;gap:10px;align-items:center;border-radius:10px;background:#1c2642;border:1px solid #34425f;padding:9px 11px;font-size:13px;line-height:1.35;color:#c7d2ed}
+.guide-flow b{flex:none;min-width:52px;text-align:center;border-radius:8px;padding:3px 6px;background:var(--lime);color:#17200e;font-size:12px}
+.guide-flow b.minus{background:#49292e;color:#ffbabd}
+.guide-control{display:flex;align-items:center;gap:10px;border-radius:9px;padding:10px;font-size:13px;line-height:1.35;margin:7px 0}
+.guide-control b{min-width:110px}
+.guide-control.green{background:#183d31;color:#b9f8d5}.guide-control.red{background:#49292e;color:#ffbabd}.guide-control.yellow{background:#4a3c17;color:#ffe7a8}.guide-control.grey{background:#262c40;color:#c2c9de}
+.guide-tip{font-size:13px;line-height:1.4;color:#cdd6eb;padding:11px 13px;border-radius:9px;background:#27334f;margin:7px 0}
+.guide-tip strong{display:block;color:#fff;margin-bottom:3px}
+.guide-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;border-top:1px solid #34405d;padding-top:14px}
+.guide-note{font-size:12px;color:#aab7d6;line-height:1.4}
+.guide-buttons{display:flex;gap:9px;flex-shrink:0}
+.guide-back{border:1px solid #4a5674;color:#e0e8fb;background:#25304d;border-radius:12px;min-height:46px;padding:10px 17px;font-size:14px;font-weight:850}
+.guide-next{border:0;border-radius:12px;background:var(--lime);color:#17200e;font-size:14px;font-weight:950;min-height:46px;min-width:145px;padding:10px 18px}
+.guide-next:disabled{opacity:.45}
+
+@media(max-width:520px){
+  .guide-footer{flex-direction:column;align-items:stretch}
+  .guide-buttons{width:100%}
+  .guide-back,.guide-next{flex:1;min-width:0}
+  .home-label,.help-label{display:none}
+  .stat{padding:4px 6px;display:flex;align-items:baseline;justify-content:center;gap:5px}
+  .stat small{font-size:9px;letter-spacing:.8px}
+  .stat b{font-size:16px}
+}
+@media(max-height:700px){
+  .btn.solve{min-height:44px}
+  .ask input,.ask button{min-height:46px}
+}
+@media(max-width:360px){
+  .hint-long{display:none}.hint-short{display:inline}
+  .tools .chip-btn{padding:6px 9px}
+  .hud{gap:4px}
+  .stat{padding:4px 3px;gap:3px}
+  .stat small{font-size:8px;letter-spacing:.3px}
+  .stat b{font-size:14px}
+  .stat.points{flex:1.35}
+}
+
+/* ---------- Word Harvest ---------- */
+.seed{display:grid;gap:8px;justify-items:center;padding:12px}
+.seed .tiles{--t:44px;gap:6px}
+.seed button.tile{cursor:pointer;font:inherit;font-weight:1000;font-size:22px;background:#3a3470;border-color:#6c62c9;color:#ece9ff}
+.seed button.tile.used{opacity:.3}
+.seed-tools{display:flex;gap:6px;justify-content:center}
+.seed-tools .chip-btn{min-height:34px;padding:5px 11px}
+.miles{display:flex;gap:6px}
+.mile{flex:1;text-align:center;border-radius:10px;padding:5px 4px;background:#1c2440;border:1px solid #34405b;font-size:11px;font-weight:950;color:var(--muted)}
+.mile.on{background:#4a3c17;border-color:#c79a2c;color:#ffe7a8}
+.found{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
+.found span{font-size:14px;font-weight:900;text-transform:uppercase;padding:5px 9px;border-radius:9px;background:#183d31;border:1px solid #2f7357;color:#e3fff0}
+.found span small{color:var(--green);margin-left:4px;font-size:11px}
+.bar{height:6px;border-radius:6px;background:#252d48;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lime);border-radius:6px;transition:width .3s}
+@media(max-width:520px){.seed .tiles{--t:38px;gap:4px}.seed button.tile{font-size:19px}}
+@media(max-width:360px){.seed .tiles{--t:32px}}
+@media(max-height:700px){.seed{padding:8px}.seed .tiles{--t:34px}}
+
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="All games">← <span class="home-label">Games</span></a>
+  <div class="brand" aria-label="Word Harvest">Word <span>Harvest</span></div>
+  <div class="top-actions">
+    <button class="chip-btn" id="muteBtn" type="button" aria-label="Mute sounds">🔊</button>
+    <button class="chip-btn" id="helpBtn" type="button" aria-label="How to play">❔<span class="help-label"> How to play</span></button>
+  </div>
+</header>
+
+<main class="stage" id="stage"></main>
+
+<dialog id="guide" class="guide" aria-labelledby="guideTitle">
+ <div class="guide-inner">
+  <div class="guide-top">
+   <span class="guide-kicker">🌾 Word Harvest · How to play</span>
+   <span class="guide-step" id="guideCount">STEP 1 OF 3</span>
+  </div>
+  <div class="guide-progress" id="guideProgress"><span></span><span></span><span></span></div>
+  <h2 class="guide-title" id="guideTitle" tabindex="-1"></h2>
+  <p class="guide-lead" id="guideLead"></p>
+  <div data-step="0">
+   <div class="guide-feature"><h3>Example</h3><p>From <strong>PLANET</strong> you can make <strong>PLANE</strong>, <strong>PET</strong>, <strong>LANE</strong>, <strong>ANT</strong> and more. <strong>APPLE</strong> doesn't work, because there's only one P.</p></div>
+  </div>
+  <div data-step="1">
+   <div class="guide-tip"><strong>🔀 Shuffle</strong>Stuck? Shuffle the letters to see new combinations.</div>
+   <div class="guide-tip"><strong>🙅 No penalty for mistakes</strong>Made-up words, repeats and connection problems don't cost anything.</div>
+  </div>
+  <div data-step="2">
+   <div class="guide-flow">
+    <div><b>+30</b><span>For a 3-letter word</span></div>
+    <div><b>+50</b><span>For a 5-letter word</span></div>
+    <div><b>🏅</b><span>Milestones at 5, 10, 20 and 30 words</span></div>
+   </div>
+   <div class="guide-tip"><strong>📏 Seed length</strong>Short seeds have 6 letters, Medium 7, and Long 8 or 9. Longer seeds hide more words.</div>
+   <div class="guide-tip"><strong>♾️ No fixed total</strong>There's no list of every possible word. If the dictionary knows it, it counts!</div>
+  </div>
+  <div class="guide-footer">
+   <span class="guide-note" id="guideNote"></span>
+   <div class="guide-buttons">
+    <button type="button" class="guide-back" id="guideBack" hidden>← Back</button>
+    <button type="button" class="guide-next" id="guideNext">Next →</button>
+   </div>
+  </div>
+ </div>
+</dialog>
+
+<script>
+(()=>{
+'use strict';
+const GAME={"id": "word-harvest", "key": "wordharvest", "name": "Word Harvest"};
+const GUIDE_STEPS=[{"title": "One word, lots of letters", "lead": "Each harvest gives you the letters of a long word. Make as many smaller real words from them as you can.", "note": "Words need at least 3 letters."}, {"title": "Use each letter once", "lead": "A word can use each letter only as many times as it appears in the long word. Type a word or tap the letters, then press Add.", "note": "Every word you find stays on your list."}, {"title": "Points and milestones", "lead": "Every new word scores 10 points per letter, so longer words are worth more. Hit milestones as your list grows.", "note": "Finish the harvest whenever you like."}];
+/* ---------- Shared helpers (the same in every Word Dash solo game) ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const readJSON=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f;}catch(_){return f;}};
+const writeJSON=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}};
+const removeKey=k=>{try{localStorage.removeItem(k);}catch(_){}};
+const K=name=>GAME.key+'.'+name;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const U=s=>String(s).toUpperCase();
+const VOW='aeiou',ABC='abcdefghijklmnopqrstuvwxyz';
+const isV=c=>VOW.includes(c);
+const vc=w=>[...w].filter(isV).length;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const plural=(n,one,many=one+'s')=>n+' '+(n===1?one:many);
+const tiles=(w,cls='')=>`<span class="tiles">${[...w].map(c=>`<span class="tile ${cls}">${esc(c)}</span>`).join('')}</span>`;
+// Simple plurals count as the same word for "already used" checks.
+const stem=w=>w.length>4&&w.endsWith('es')&&/(s|x|z|ch|sh)es$/.test(w)?w.slice(0,-2):w.length>3&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w;
+
+// Grammar words that make poor puzzle answers.
+const STOP=new Set('the and for are she her his him its they them their you your our was were been being did does doing had has have such few many much more most some any anything nothing something everything non vol fig etc per via than then there here where when what which who whom whose why how this that these those with from into onto upon about above below over under said also just only very not nor but yet may might must can could would should will shall one two three four five six seven eight nine ten other another same self ones'.split(' '));
+const BLOCK=new Set(['ass','arse','anal','anus','bitch','boob','boobs','cock','cum','cunt','dick','dildo','dyke','fag','faggot','fuck','fucker','fucking','homo','horny','jizz','nazi','nigga','nigger','orgasm','penis','piss','porn','pussy','rape','rapist','semen','sex','sexy','shit','slut','sperm','spunk','tit','tits','twat','vagina','whore','wank','wanker','retard','bastard','bollocks']);
+// Extra words that generated content (like example sentences) should avoid. Typed words can still use them.
+const SENSITIVE=new Set(['kill','killed','killing','killer','suicide','drug','drugs','cocaine','heroin','murder','murdered','corpse','gun','guns','shot','shoot','dead','death','die','died','blood','bomb','war','drunk','beer','wine','alcohol','cigarette','naked','breast','breasts','god','jesus','christ','church','prayer','pray','bible','allah','racist','hate','sexual','lover','kiss','bed','divorce','pregnant','abortion','cancer','disease','slave','slavery','torture','victim','prison','arrest','crime','criminal','steal','stole','stolen','hell','damn']);
+const blocked=w=>BLOCK.has(w)||BLOCK.has(stem(w));
+const sensitive=w=>blocked(w)||SENSITIVE.has(w)||SENSITIVE.has(stem(w));
+// Plurals like CARS make weaker answers than CAR.
+const plural_s=w=>/[^su]s$/.test(w);
+
+/* ---------- Analytics: events go to the existing GTM dataLayer. Never words or answers. ---------- */
+const reported=new Set();
+function track(event,params={}){
+  try{(window.dataLayer=window.dataLayer||[]).push({event,game_id:GAME.id,mode:'solo',...params});}catch(_){}
+}
+function trackOnce(key,event,params){if(reported.has(key))return;reported.add(key);track(event,params);}
+
+/* Time spent actually playing: pauses while the tab is hidden and while a word is being checked. */
+const Active=(()=>{
+  let acc=0,since=null,running=false,paused=0;
+  const now=()=>performance.now();
+  const tick=()=>{if(since!=null){acc+=now()-since;since=null;}};
+  const go=()=>{if(running&&!paused&&!document.hidden&&since==null)since=now();};
+  document.addEventListener('visibilitychange',()=>document.hidden?tick():go());
+  return {
+    start(base=0){acc=base;since=null;running=true;paused=0;go();},
+    stop(){tick();running=false;},
+    pause(){paused++;tick();},
+    resume(){paused=Math.max(0,paused-1);go();},
+    ms(){return Math.round(acc+(since!=null?now()-since:0));},
+  };
+})();
+
+/* ---------- Words ----------
+   Datamuse finds candidate words by spelling pattern, with frequency and part of speech.
+   Datamuse returns any string you give it, so the Free Dictionary API decides whether a typed
+   word is real. A failed lookup is "unavailable", never "not a word". Both caches are shared
+   by every Word Dash solo game. */
+const Words=(()=>{
+  const WEEK=7*864e5,POOL='wordgames.pool.v2',DICT='wordgames.dict';
+  let base=null;const queries=new Map();
+  const dict=new Map(Object.entries(readJSON(DICT,{})));
+  // Datamuse's CDN caches each URL along with the Access-Control-Allow-Origin of whichever site
+  // asked first. Adding our host gives this site its own copy; a blocked request retries once.
+  const dm=params=>'https://api.datamuse.com/words?'+new URLSearchParams({...params,origin:location.host||'local'});
+  async function getJSON(url,ms=9000){
+    for(let attempt=0;;attempt++){
+      const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+      try{const r=await fetch(attempt?url+'&nocache='+Date.now().toString(36):url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(!Array.isArray(j))throw Error('Invalid reply');return j;}
+      catch(err){if(attempt||err.name==='AbortError')throw err;}
+      finally{clearTimeout(t);}
+    }
+  }
+  // Compact entries: [word, frequency per million, flags]. Flag 1 = a real, common word
+  // (has a part of speech, isn't a name). Flag 2 = a familiar noun that makes a good example.
+  // Flag 4 = an everyday noun (see FAMILIAR). Flag 8 = has a part of speech, however rare.
+  function parse(list){
+    const out=[];
+    for(const item of list){
+      const w=String(item?.word||'').toLowerCase();
+      if(!/^[a-z]{2,14}$/.test(w)||/^(.)\1+$/.test(w))continue;
+      const tags=item.tags||[];
+      const f=parseFloat((tags.find(t=>t.startsWith('f:'))||'f:0').slice(2))||0;
+      const pos=tags.some(t=>t==='n'||t==='v'||t==='adj'||t==='adv'),prop=tags.includes('prop');
+      const real=pos&&!prop&&f>=1,ex=real&&tags[0]==='n'&&f>=2&&!blocked(w)&&!STOP.has(w);
+      out.push([w,f,(real?1:0)|(ex?2:0)|(pos&&!prop?8:0)]);
+    }
+    return out;
+  }
+  // The pool: 8 spelling queries (every length from 3 to 10) for variety, plus 7 "nouns often
+  // described as red / young / long…" queries, which bring in everyday words (flag 4) that the
+  // spelling queries miss. 15 requests, cached for a week and shared by every game.
+  const FAMILIAR=['red','young','long','high','hot','great','small'];
+  function merge(lists){
+    const m=new Map();
+    for(const [w,f,fl] of lists.flat()){const e=m.get(w);if(e){e[1]=Math.max(e[1],f);e[2]|=fl;}else m.set(w,[w,f,fl]);}
+    return [...m.values()];
+  }
+  async function loadBase(onProgress){
+    if(base)return base;
+    const cached=readJSON(POOL,null);
+    if(cached&&Date.now()-cached.at<WEEK&&Array.isArray(cached.list)){base=cached.list;return base;}
+    const jobs=[...[3,4,5,6,7,8,9,10].map(n=>({sp:'?'.repeat(n)})),...FAMILIAR.map(a=>({rel_jja:a,fam:1}))];
+    let done=0;
+    const res=await Promise.allSettled(jobs.map(({fam,...q})=>getJSON(dm({...q,md:'fp',max:'1000'}),12000)
+      .then(list=>parse(list).map(e=>fam&&(e[2]&1)?[e[0],e[1],e[2]|4]:e))
+      .finally(()=>onProgress?.(++done/jobs.length))));
+    const list=merge(res.map(r=>r.status==='fulfilled'?r.value:[]));
+    if(list.filter(e=>e[2]&2).length<300||list.filter(e=>e[2]&4).length<150){
+      if(cached?.list){base=cached.list;return base;}
+      trackOnce('api:datamuse','api_error',{provider:'datamuse',operation:'word_pool',error_type:res.some(r=>r.status==='rejected')?'network':'empty'});
+      throw Error(res.find(r=>r.status==='rejected')?.reason?.message||'Too few words returned');
+    }
+    base=list;writeJSON(POOL,{at:Date.now(),list});
+    return base;
+  }
+  async function query(pattern,max=1000){
+    const key=pattern+'|'+max;
+    if(queries.has(key))return queries.get(key);
+    const list=parse(await getJSON(dm({sp:pattern,md:'fp',max:String(max)}),9000));
+    queries.set(key,list);return list;
+  }
+  // Common real words from the pool: {len} or {min,max}, minimum frequency, nouns only (ex),
+  // everyday words only (fam). Most familiar first.
+  function common({len,min=3,max=14,minF=2,ex=false,fam=false}={}){
+    const seen=new Set(),out=[];
+    for(const [w,f,fl] of base||[]){
+      if(!(fl&1)||(ex&&!(fl&2))||(fam&&!(fl&4))||f<minF||seen.has(w)||blocked(w))continue;
+      if(len?w.length!==len:w.length<min||w.length>max)continue;
+      seen.add(w);out.push([w,f]);
+    }
+    return out.sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+  }
+  // Very common Datamuse words skip the dictionary check. Rarer ones are always looked up.
+  // Everyday words when there are enough of them, otherwise any common word.
+  function familiar(opts,need=40){const f=common({...opts,fam:true});return f.length>=need?f:common(opts);}
+  const known=w=>(base||[]).some(e=>e[0]===w&&(e[2]&1)&&e[1]>=4);
+  const store=()=>writeJSON(DICT,Object.fromEntries([...dict].slice(-800)));
+  const pending=new Map();
+  async function fetchEntry(w){
+    for(let attempt=0;attempt<2;attempt++){
+      if(attempt)await new Promise(r=>setTimeout(r,700));
+      const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
+      try{
+        const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w),{signal:c.signal});
+        if(r.status===404)return {status:'invalid'};
+        if(r.ok){let data=null;try{data=await r.json();}catch(_){}return Array.isArray(data)?{status:'valid',data}:{status:'unavailable'};}
+      }catch(_){}finally{clearTimeout(t);}
+    }
+    trackOnce('api:dictionary','api_error',{provider:'dictionaryapi',operation:'lookup',error_type:'network'});
+    return {status:'unavailable'};
+  }
+  // 'valid' | 'invalid' | 'unavailable'. strict skips the "common Datamuse word" shortcut.
+  async function lookup(w,strict=false){
+    if(!strict&&known(w))return 'valid';
+    if(dict.has(w))return dict.get(w);
+    if(pending.has(w))return pending.get(w);
+    const p=fetchEntry(w).then(r=>{if(r.status!=='unavailable'){dict.set(w,r.status);store();}return r.status;});
+    pending.set(w,p);
+    try{return await p;}finally{pending.delete(w);}
+  }
+  // The full dictionary entry (for games that need definitions or example sentences).
+  async function entry(w){const r=await fetchEntry(w);if(r.status!=='unavailable'){dict.set(w,r.status);store();}return r;}
+  return {loadBase,query,lookup,entry,common,familiar,known,get base(){return base;}};
+})();
+
+/* Check a typed word: format, friendliness, then the dictionary. Returns null if fine, or a message. */
+async function checkWord(w,{min=2}={}){
+  if(!w)return {msg:'Enter a word first.'};
+  if(!/^[a-z]+$/.test(w))return {msg:'Please enter a single word using the letters A–Z only.'};
+  if(w.length<min)return {msg:`Words need at least ${min} letters.`};
+  if(blocked(w))return {msg:'Let’s keep it friendly. Try another word.'};
+  Active.pause();
+  try{
+    const r=await Words.lookup(w);
+    if(r==='unavailable')return {msg:'We couldn’t check that word right now. Please try again.',retry:true};
+    if(r==='invalid')return {msg:'That doesn’t appear to be a valid English word.'};
+    return null;
+  }finally{Active.resume();}
+}
+
+/* ---------- Sound (respects the mute button) ---------- */
+const Sound=(()=>{
+  let ctx=null,muted=readJSON(K('muted'),false);
+  const TUNES={yes:[[660,.09],[880,.14]],no:[[260,.12],[196,.18]],win:[[523,.1],[659,.1],[784,.1],[1047,.25]],fail:[[330,.14],[247,.24]],tick:[[880,.05]],hit:[[392,.06],[523,.1]],hurt:[[220,.1],[165,.16]],coin:[[988,.07],[1319,.12]]};
+  function play(kind){
+    if(muted)return;
+    try{
+      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+      let t=ctx.currentTime;
+      for(const [f,d] of TUNES[kind]||[]){
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.type='triangle';o.frequency.value=f;
+        g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+        o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+.02);t+=d*.9;
+      }
+    }catch(_){}
+  }
+  function sync(){const b=$('muteBtn');b.textContent=muted?'🔇':'🔊';b.setAttribute('aria-label',muted?'Unmute sounds':'Mute sounds');}
+  function toggle(){muted=!muted;writeJSON(K('muted'),muted);sync();}
+  return {play,toggle,sync};
+})();
+$('muteBtn').onclick=Sound.toggle;Sound.sync();
+
+/* ---------- Screens ---------- */
+function render(html,playing=false){
+  document.body.classList.toggle('playing',playing);
+  if(!playing)document.body.classList.remove('kb-open');
+  $('stage').innerHTML=html;
+  if(playing)syncViewport();
+}
+function setStatus(text,kind){const s=$('status');if(!s)return;s.textContent=text;s.className='status'+(kind?' '+kind:'');}
+function shakeInput(){const f=$('askForm');if(!f)return;f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');}
+function loadingCard(title,text){render(`<section class="card"><div class="spinner"></div><h1>${title}</h1><p class="lead" id="loadText">${text}</p></section>`);}
+const setLoad=t=>{const el=$('loadText');if(el)el.textContent=t;};
+function errorCard(err,retry,back,{title='The word service didn’t answer',lead=`${GAME.name} gets its words live from Datamuse and the Free Dictionary API, and that didn’t work just now. Check your connection and try again.`}={}){
+  render(`<section class="card"><p class="kicker">Couldn’t start</p><h1>${title}</h1>
+    <p class="lead">${lead}</p>${err?`<p class="msg error">${esc(err?.message||err)}</p>`:''}
+    <button class="btn" id="retryBtn" type="button">Try again</button>
+    <button class="btn secondary" id="backBtn" type="button">Back</button></section>`);
+  $('retryBtn').onclick=retry;$('backBtn').onclick=back;
+}
+// Difficulty buttons for a start screen. Returns markup; call bindDiffs after render.
+function diffPicker(list,current,labels,descs){
+  return `<p class="label">Difficulty</p>
+    <div class="diffs" style="--n:${list.length}" role="group" aria-label="Difficulty">${list.map(d=>`<button class="diff" type="button" data-d="${d}" aria-pressed="${d===current}">${labels[d]}</button>`).join('')}</div>
+    <p class="diff-desc" id="diffDesc">${descs[current]}</p>`;
+}
+function bindDiffs(descs,onPick){
+  document.querySelectorAll('.diff').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('.diff').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    $('diffDesc').textContent=descs[b.dataset.d];onPick(b.dataset.d);
+  });
+}
+const pills=items=>`<div class="pills">${items.filter(Boolean).map(([k,v])=>`<span class="pill">${k} <b>${v}</b></span>`).join('')}</div>`;
+const SOURCE=`<p class="source">Words from <a href="https://www.datamuse.com/api/" target="_blank" rel="noopener noreferrer">Datamuse</a>, checked with the <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener noreferrer">Free Dictionary API</a>.</p>`;
+const askForm=({label,placeholder='Enter a word',button='Go',extra=false,max=24,pattern=''})=>`<form class="ask" id="askForm" autocomplete="off">
+    ${label?`<label for="wordInput">${label}</label>`:''}
+    <div class="ask-row">
+      <input id="wordInput" name="word" type="text" placeholder="${placeholder}" maxlength="${max}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send"${pattern?` data-allow="${pattern}"`:''}>
+      <button type="submit" id="askBtn">${button}</button>
+    </div>${extra?'<p class="extra" id="extra"></p>':''}
+  </form>`;
+const readInput=()=>{const i=$('wordInput');return i?i.value.trim().toLowerCase().replace(/\s+/g,''):'';};
+function clearInput(){const i=$('wordInput');if(i){i.value='';i.focus();i.dispatchEvent(new Event('input'));}}
+
+/* ---------- Keep controls visible when the phone keyboard opens ---------- */
+function syncViewport(){
+  const vv=window.visualViewport,h=vv?vv.height:innerHeight;
+  document.documentElement.style.setProperty('--app-h',h+'px');
+  if(document.body.classList.contains('playing')){
+    document.body.classList.toggle('kb-open',!!vv&&h<innerHeight*.78&&document.activeElement?.id==='wordInput');
+    if(vv&&vv.offsetTop)window.scrollTo(0,0);
+  }
+}
+window.visualViewport?.addEventListener('resize',syncViewport);
+window.visualViewport?.addEventListener('scroll',syncViewport);
+window.addEventListener('resize',syncViewport);
+document.addEventListener('focusout',()=>setTimeout(syncViewport,50));
+
+/* ---------- How to play ---------- */
+const Guide=(()=>{
+  const dialog=$('guide'),pages=[...dialog.querySelectorAll('[data-step]')],bars=[...$('guideProgress').children],n=pages.length;
+  let step=0,firstVisit=!readJSON(K('seenGuide'),false),onClose=null;
+  function display(i){
+    step=i;const s=GUIDE_STEPS[i];
+    pages.forEach(p=>p.hidden=Number(p.dataset.step)!==i);
+    bars.forEach((b,j)=>b.classList.toggle('active',j<=i));
+    $('guideTitle').textContent=s.title;$('guideLead').textContent=s.lead;$('guideNote').textContent=s.note;
+    $('guideCount').textContent=`STEP ${i+1} OF ${n}`;
+    $('guideBack').hidden=i===0;$('guideNext').textContent=i===n-1?'Let’s play →':'Next →';
+    dialog.scrollTop=0;$('guideTitle').focus({preventScroll:true});
+  }
+  function open(entry='help_button'){if(dialog.open)return;dialog.showModal();display(0);track('help_open',{entry_point:entry});}
+  function close(){writeJSON(K('seenGuide'),true);firstVisit=false;dialog.close();}
+  $('guideBack').onclick=()=>display(step-1);
+  $('guideNext').onclick=()=>step<n-1?display(step+1):close();
+  dialog.addEventListener('cancel',e=>{if(firstVisit)e.preventDefault();});
+  return {open,get firstVisit(){return firstVisit;}};
+})();
+$('helpBtn').onclick=()=>Guide.open();
+
+/* ====================== Word Harvest ====================== */
+const counts=w=>{const m={};for(const c of w)m[c]=(m[c]||0)+1;return m;};
+// Can this word be built from the seed's letters (each letter used at most as often as it appears)?
+function fromSeed(w,seed){const s=counts(seed);for(const c of w){if(!s[c])return c;s[c]--;}return null;}
+const MILESTONES=[5,10,20,30];
+const PER_LETTER=10;
+const SIZES=['short','medium','long'];
+const SIZE_LABEL={short:'Short',medium:'Medium',long:'Long'};
+const SIZE_DESC={short:'A 6-letter seed word.',medium:'A 7-letter seed word.',long:'An 8 or 9-letter seed word. More letters, more words.'};
+const SIZE_LEN={short:[6],medium:[7],long:[8,9]};
+
+const defaultStats={runs:0,best:0,bestCount:0,total:0};
+let stats={...defaultStats,...readJSON(K('stats'),{})};
+const saveStats=()=>writeJSON(K('stats'),stats);
+let size=SIZES.includes(readJSON(K('size'),'medium'))?readJSON(K('size'),'medium'):'medium';
+let run=readJSON(K('run'),null);
+const saveRun=()=>{if(run){run.ms=Active.ms();writeJSON(K('run'),run);}else removeKey(K('run'));};
+
+async function buildRun(sz){
+  await Words.loadBase(p=>setLoad(`Fetching words from Datamuse… ${Math.round(p*100)}%`));
+  const recent=new Set(readJSON(K('recent'),[]));
+  const len=pick(SIZE_LEN[sz]);
+  const sub=Words.common({min:3,max:len-1,minF:1});
+  const need=len<=6?20:len===7?30:40;
+  const seeds=shuffle(Words.familiar({len,minF:1},20).filter(w=>!recent.has(w)&&!STOP.has(w)&&!plural_s(w)));
+  for(const seed of seeds.slice(0,120)){
+    const n=sub.filter(w=>!fromSeed(w,seed)).length;
+    if(n<need)continue;
+    setLoad('Checking the seed word…');
+    const ok=await Words.lookup(seed,true);
+    if(ok==='unavailable')throw Error('The dictionary didn’t answer.');
+    if(ok!=='valid'){recent.add(seed);continue;}
+    stats.runs++;saveStats();
+    run={uid:uid(),size:sz,seed,order:shuffle([...seed]),found:[],score:0,miles:0,done:false,ms:0};
+    writeJSON(K('recent'),[...recent,seed].slice(-100));
+    saveRun();return;
+  }
+  throw Error('Couldn’t find a good seed word just now.');
+}
+
+function showStart(){
+  const resume=run&&!run.done;
+  render(`<section class="card">
+    <p class="kicker">How many words can you grow?</p>
+    <h1>Word Harvest</h1>
+    <p class="lead">Make as many real words as you can from the letters of one long word. Longer words score more.</p>
+    <div class="example" aria-label="Example"><small>From PLANET</small>${tiles('planet','p')}<b>PLANE · PET · LANE · ANT…</b></div>
+    <p class="label">Seed word</p>
+    <div class="diffs" style="--n:3" role="group" aria-label="Seed size">${SIZES.map(d=>`<button class="diff" type="button" data-d="${d}" aria-pressed="${d===size}">${SIZE_LABEL[d]}</button>`).join('')}</div>
+    <p class="diff-desc" id="diffDesc">${SIZE_DESC[size]}</p>
+    ${resume?`<button class="btn" id="resumeBtn" type="button">Continue harvest (${plural(run.found.length,'word')})</button>
+      <button class="btn secondary" id="startBtn" type="button">Start a new harvest</button>`
+      :`<button class="btn" id="startBtn" type="button">Start harvesting</button>`}
+    ${stats.runs?pills([['Best score',stats.best.toLocaleString()],['Most words',stats.bestCount],['Harvests',stats.runs]]):''}
+    ${SOURCE}
+  </section>`);
+  bindDiffs(SIZE_DESC,d=>{size=d;writeJSON(K('size'),d);});
+  $('startBtn').onclick=()=>{
+    if(resume){if(!confirm('Start a new harvest? Your current one will end and keep its score.'))return;finishRun(false);}
+    newRun(resume||stats.runs?'new_run':'start');
+  };
+  if(resume)$('resumeBtn').onclick=showPlay;
+}
+async function newRun(how){
+  loadingCard('Planting the seed','Fetching words from Datamuse.');
+  const t0=performance.now(),cached=!!Words.base;
+  try{
+    await buildRun(size);
+    track(how==='start'?'game_start':'replay',how==='start'?{difficulty:size}:{difficulty:size,replay_type:how});
+    track('round_start',{difficulty:size,round_index:1,preparation_ms:Math.round(performance.now()-t0),cache_hit:cached});
+    Active.start(0);showPlay();
+  }catch(err){errorCard(err,()=>newRun(how),showStart);}
+}
+
+function nextMile(n){return MILESTONES.find(m=>m>n)||null;}
+function showPlay(){
+  if(!run||run.done)return showStart();
+  const r=run;
+  render(`<section class="play" aria-label="Word Harvest">
+    <div class="hud">
+      <div class="stat"><small>Words</small><b id="countNum">${r.found.length}</b></div>
+      <div class="stat points"><small>Score</small><b id="scoreNum">${r.score}</b></div>
+      <div class="stat"><small>Best</small><b id="bestNum">${Math.max(stats.best,r.score)}</b></div>
+    </div>
+    <div class="tools">
+      <span class="badge">${SIZE_LABEL[r.size]} · ${r.seed.length} letters</span>
+      <span class="tool-btns"><button class="chip-btn" type="button" id="finishBtn">Finish harvest</button></span>
+    </div>
+    <div class="panel seed"><span class="tiles" id="seedTiles"></span>
+      <div class="seed-tools"><button class="chip-btn" type="button" id="shuffleBtn">🔀 Shuffle</button><button class="chip-btn" type="button" id="clearBtn">⌫ Clear</button></div></div>
+    <div class="miles kb-hide" id="miles"></div>
+    <div class="panel scroll" id="board"><p class="list-title"><span>Your harvest</span><span id="nextMile"></span></p><div class="found" id="found"></div></div>
+    <div class="status" id="status" role="status"></div>
+    ${askForm({label:'Your word',button:'Add',max:r.seed.length-1})}
+  </section>`,true);
+  draw();drawSeed();
+  $('askForm').onsubmit=e=>{e.preventDefault();add();};
+  $('wordInput').addEventListener('input',drawSeed);
+  $('shuffleBtn').onclick=()=>{r.order=shuffle(r.order);saveRun();drawSeed();};
+  $('clearBtn').onclick=()=>{$('wordInput').value='';drawSeed();};
+  $('seedTiles').onclick=e=>{
+    const b=e.target.closest('button');if(!b||b.classList.contains('used'))return;
+    const i=$('wordInput');if(i.value.length>=r.seed.length-1)return;
+    i.value+=b.dataset.c.toUpperCase();drawSeed();
+  };
+  $('finishBtn').onclick=()=>{if(confirm('Finish this harvest? You keep your score.'))finishRun(true);};
+}
+function drawSeed(){
+  const left=counts(readInput()),r=run;
+  $('seedTiles').innerHTML=r.order.map(c=>{const used=left[c]>0;if(used)left[c]--;return `<button type="button" class="tile${used?' used':''}" data-c="${c}" aria-label="${U(c)}">${c}</button>`;}).join('');
+}
+function draw(newWord){
+  const r=run,n=r.found.length,next=nextMile(n);
+  $('miles').innerHTML=MILESTONES.map(m=>`<span class="mile${n>=m?' on':''}">${n>=m?'🏅 ':''}${m} words</span>`).join('');
+  $('found').innerHTML=n?r.found.slice().reverse().map(w=>`<span class="${w===newWord?'new':''}">${esc(w)}<small>+${w.length*PER_LETTER}</small></span>`).join(''):'<p class="empty-note" style="width:100%">Words you find will grow here.</p>';
+  $('nextMile').textContent=next?`${next-n} to the next milestone`:'All milestones reached!';
+  $('countNum').textContent=n;$('scoreNum').textContent=r.score;$('bestNum').textContent=Math.max(stats.best,r.score);
+}
+
+let busy=false;
+async function add(){
+  if(busy||!run||run.done)return;
+  const r=run,w=readInput();
+  if(w&&/^[a-z]+$/.test(w)){
+    if(w.length<3){setStatus('Words need at least 3 letters.','warn');shakeInput();return;}
+    if(w.length>=r.seed.length){setStatus('Use fewer letters than the seed word.','warn');shakeInput();return;}
+    const miss=fromSeed(w,r.seed);
+    if(miss){setStatus(r.seed.includes(miss)?`There aren’t enough ${U(miss)}s.`:`There’s no ${U(miss)} in the letters.`,'warn');shakeInput();return;}
+    if(r.found.includes(w)){setStatus('You’ve already found that word.','warn');$('wordInput').select();return;}
+  }
+  busy=true;$('askBtn').disabled=true;setStatus('Checking…');
+  const id=r.uid,problem=await checkWord(w,{min:3});
+  busy=false;
+  if(!run||run.uid!==id||run.done||!$('askBtn'))return;
+  $('askBtn').disabled=false;
+  if(problem){setStatus(problem.msg,'warn');if(!problem.retry)shakeInput();return;}
+  const pts=w.length*PER_LETTER;
+  r.found.push(w);r.score+=pts;
+  const n=r.found.length,hit=MILESTONES.includes(n);
+  if(hit){r.miles++;track('round_complete',{difficulty:r.size,round_index:r.miles,score:r.score,attempts:n,hints_used:0,active_duration_ms:Active.ms()});}
+  saveRun();draw(w);clearInput();drawSeed();
+  if(hit){Sound.play('win');setStatus(`🏅 Milestone! ${n} words found.`,'yes');}
+  else{Sound.play('yes');setStatus(`+${pts} for ${U(w)}`,'yes');}
+}
+
+function finishRun(show=true){
+  const r=run;if(!r)return;
+  if(!r.reported){
+    r.reported=true;
+    track('game_over',{difficulty:r.size,outcome:'finished',score:r.score,rounds_completed:r.miles,active_duration_ms:Active.ms()});
+    stats.total+=r.score;stats.best=Math.max(stats.best,r.score);stats.bestCount=Math.max(stats.bestCount,r.found.length);saveStats();
+  }
+  Active.stop();r.done=true;
+  run=null;saveRun();
+  if(!show)return;
+  const longest=r.found.slice().sort((a,b)=>b.length-a.length)[0];
+  render(`<section class="card">
+    <p class="kicker">${r.score>=stats.best&&r.score>0?'🏆 New best!':'Harvest complete'}</p>
+    <h1>${plural(r.found.length,'word')} harvested</h1>
+    <div class="answer-box">${tiles(r.seed,'p')}${longest?`<small>Longest word: ${esc(U(longest))}</small>`:''}</div>
+    <div class="award">${r.score}</div>
+    <p class="lead">${r.miles?`${plural(r.miles,'milestone')} reached · `:''}best <strong>${stats.best}</strong></p>
+    <button class="btn" id="againBtn" type="button">New harvest</button>
+    <button class="link" id="menuBtn" type="button">Change seed size</button>
+  </section>`);
+  $('againBtn').onclick=()=>newRun('new_run');$('menuBtn').onclick=showStart;
+}
+
+if(run&&!run.done){Active.start(run.ms||0);showPlay();}else showStart();
+
+if(Guide.firstVisit)Guide.open('first_visit');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0c1022"/>
+  <rect x="24" y="24" width="464" height="464" rx="96" fill="#141a30" stroke="#2d3653" stroke-width="6"/>
+  <g font-family="system-ui,-apple-system,sans-serif" font-size="64" font-weight="900" text-anchor="middle">
+    <rect x="78" y="120" width="104" height="104" rx="20" fill="#1f6b45"/><rect x="204" y="120" width="104" height="104" rx="20" fill="#7a5f1c"/><rect x="330" y="120" width="104" height="104" rx="20" fill="#2a3045"/>
+    <text x="130" y="195" fill="#eafff2">●</text><text x="256" y="195" fill="#fff6dc">◐</text><text x="382" y="195" fill="#a9b2cc">✕</text>
+    <rect x="78" y="288" width="104" height="104" rx="20" fill="#c0f96a"/><rect x="204" y="288" width="104" height="104" rx="20" fill="#988bff"/><rect x="330" y="288" width="104" height="104" rx="20" fill="#988bff"/>
+    <text x="130" y="363" fill="#17200e">?</text><text x="256" y="363" fill="#17142a">?</text><text x="382" y="363" fill="#17142a">?</text>
+  </g>
+</svg>
