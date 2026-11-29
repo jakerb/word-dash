@@ -1,0 +1,1523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google Tag Manager -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NL6R6X24"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+</script>
+<!-- End Google Tag Manager -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0c1022">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Letter Wars">
+<title>Letter Wars (prototype): spell one answer together, a letter at a time</title>
+<meta name="description" content="Letter Wars prototype: you and a teammate take turns adding one letter each to spell an answer in a category, without talking.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<style>
+:root{color-scheme:dark;--bg:#0c1022;--surface:#141a30;--surface-2:#1c2440;--border:#2d3653;--muted:#a2abc8;--text:#f5f6ff;--lime:#c0f96a;--green:#5bea9a;--yellow:#ffd36b;--red:#ff777d;--purple:#988bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse 55% 38% at 82% 5%,rgba(99,72,180,.18),transparent 75%),radial-gradient(ellipse 45% 38% at 0% 70%,rgba(80,191,141,.08),transparent 75%),var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;display:flex;flex-direction:column}
+button,input{font:inherit;touch-action:manipulation}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));width:min(900px,100%);margin:0 auto}
+.home{color:var(--muted);text-decoration:none;font-weight:800;font-size:14px;white-space:nowrap}
+.home:hover{color:var(--lime)}
+.brand{font-weight:1000;font-size:clamp(20px,3vw,26px);letter-spacing:-1px;white-space:nowrap}
+.brand span{color:var(--lime)}
+.top-actions{display:flex;gap:8px}
+.chip-btn{border:1px solid #47526e;background:#252d48;border-radius:12px;color:var(--text);font-weight:850;font-size:13px;min-height:38px;padding:7px 12px;white-space:nowrap}
+
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:6px max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.card{width:min(560px,100%);background:var(--surface);border:1px solid var(--border);border-radius:24px;box-shadow:0 20px 70px rgba(0,0,0,.28);padding:clamp(20px,4vw,32px);text-align:center}
+.kicker{font-size:11px;color:var(--lime);font-weight:900;letter-spacing:1.8px;text-transform:uppercase;margin:0 0 10px}
+.card h1{font-size:clamp(28px,5vw,40px);letter-spacing:-1px;line-height:1.08;margin:0 0 10px}
+.lead{color:var(--muted);font-size:clamp(14px,2vw,16px);line-height:1.5;margin:0 0 18px}
+.lead strong{color:var(--text)}
+.btn{display:block;width:100%;border:0;border-radius:16px;min-height:56px;padding:14px 18px;font-weight:950;font-size:17px;background:var(--lime);color:#17200e;margin-top:10px}
+.btn:hover:not(:disabled){filter:brightness(1.06)}
+.btn:active:not(:disabled){transform:scale(.985)}
+.btn.secondary{background:#252d48;color:var(--text);border:1px solid #47526e}
+.btn.purple{background:var(--purple);color:#17142a}
+.link{background:none;border:0;color:#c9d2eb;text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:750;padding:12px 6px 2px}
+.link:hover{color:var(--lime)}
+.msg{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4;margin:12px 0 0;text-align:left}
+.msg.error{background:#49292e;color:#ffd7da;border:1px solid #805064}
+.spinner{width:34px;height:34px;border-radius:50%;border:4px solid #34405d;border-top-color:var(--lime);animation:spin .9s linear infinite;margin:6px auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.source{color:#7d88a8;font-size:12px;margin:16px 0 0;line-height:1.5}
+.source a{color:inherit}
+
+/* Start screen */
+.diffs{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:6px;margin:0 0 6px}
+.diff{border:1px solid #47526e;background:#252d48;color:var(--text);border-radius:12px;min-height:44px;font-weight:900;font-size:14px;padding:6px}
+.diff[aria-pressed="true"]{background:var(--lime);color:#17200e;border-color:var(--lime)}
+.diff-desc{color:var(--muted);font-size:13px;min-height:36px;margin:4px 0 4px;line-height:1.4}
+.label{font-size:11px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin:0 0 8px;text-align:left}
+.pills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0 0}
+.pill{font-size:12px;font-weight:850;padding:6px 10px;border-radius:999px;background:#1c2440;border:1px solid #34405b;color:#d3dcf8}
+.pill b{color:var(--lime)}
+.example{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 18px;padding:14px;border-radius:16px;background:#1c2440;border:1px solid #34405b}
+.example small{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:900;color:var(--muted)}
+
+/* Letter tiles */
+.tiles{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.tile{width:var(--t,38px);height:var(--t,38px);border-radius:9px;display:grid;place-items:center;font-weight:1000;font-size:calc(var(--t,38px)*.5);text-transform:uppercase;background:#252d48;border:1px solid #47526e;color:var(--text);position:relative;line-height:1}
+.tile.g{background:#1f6b45;border-color:#38a46d;color:#eafff2}
+.tile.y{background:#7a5f1c;border-color:#c79a2c;color:#fff6dc}
+.tile.x{background:#2a3045;border-color:#3e4762;color:#a9b2cc}
+.tile.lime{background:var(--lime);border-color:var(--lime);color:#17200e}
+.tile.p{background:#3a3470;border-color:#6c62c9;color:#ece9ff}
+.tile.r{background:#5a2a33;border-color:#a14b5a;color:#ffe3e5}
+.tile.empty{background:transparent;border-style:dashed}
+.tile sup{position:absolute;right:2px;bottom:1px;font-size:calc(var(--t,38px)*.24);font-weight:900;opacity:.8}
+
+/* Play screen */
+.play{width:min(640px,100%);display:flex;flex-direction:column;gap:8px;align-self:stretch}
+.hud{display:flex;gap:6px}
+.stat{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:5px 8px;text-align:center;min-width:0}
+.stat small{display:block;font-size:10px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.stat b{font-size:20px;font-weight:1000;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.stat.points b{color:var(--lime)}
+.stat.bad b{color:var(--red)}
+.intro{font-size:13px;color:var(--muted);font-weight:750;line-height:1.3}
+.intro b{color:var(--text)}
+.badge{flex:none;font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:#262448;border:1px solid #4a4380;color:#d8d3ff}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tool-btns{display:flex;gap:6px}
+.tools .chip-btn{min-height:36px;padding:6px 11px}
+.tools small{font-weight:800;opacity:.75}
+.hints{background:#262448;border:1px solid #4a4380;border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.4;color:#e4e0ff;display:grid;gap:3px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:12px}
+.scroll{flex:1 1 0;min-height:90px;overflow-y:auto;overscroll-behavior:contain}
+.list-title{font-size:11px;font-weight:950;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+.empty-note{color:#7d88a8;font-size:13px;text-align:center;padding:14px 6px;margin:0}
+.status{min-height:20px;text-align:center;font-weight:900;font-size:15px;color:var(--muted)}
+.status.yes{color:var(--green)}
+.status.no{color:var(--red)}
+.status.warn{color:var(--yellow)}
+.ask label{display:block;font-size:13px;font-weight:950;color:var(--lime);letter-spacing:.3px;margin:0 0 5px}
+.ask-row{display:flex;gap:8px}
+.ask input{flex:1;min-width:0;min-height:52px;border-radius:14px;border:1px solid #3b4766;background:#0f1428;color:var(--text);padding:10px 14px;font-size:18px;font-weight:800;text-transform:uppercase}
+.ask input::placeholder{color:#66718f;font-weight:700;text-transform:none}
+.ask button{flex:none;border:0;border-radius:14px;min-height:52px;min-width:84px;padding:0 18px;background:var(--lime);color:#17200e;font-weight:950;font-size:17px}
+.ask .extra{font-size:12px;color:var(--muted);font-weight:800;margin:5px 0 0;min-height:16px}
+.ask.shake .ask-row{animation:shake .45s}
+@keyframes shake{15%,55%{transform:translateX(-9px)}35%,75%{transform:translateX(9px)}90%{transform:translateX(-3px)}}
+.new{animation:arrive .5s ease-out}
+@keyframes arrive{0%{transform:translateY(-8px) scale(.94);opacity:0}60%{opacity:1}100%{transform:none}}
+.btn.solve{margin:0;min-height:48px}
+.hint-short{display:none}
+
+/* Lock the play screen to the visible viewport so the input stays on screen when the phone keyboard opens. */
+body.playing{height:var(--app-h,100dvh);min-height:0;overflow:hidden}
+body.playing .stage{min-height:0;align-items:stretch;padding-top:2px}
+body.playing .play{min-height:0}
+body.playing .play>*{flex:none}
+body.playing .play>.scroll{flex:1 1 0}
+body.kb-open .top,body.kb-open .hud,body.kb-open .intro,body.kb-open .tools,body.kb-open .kb-hide{display:none}
+body.kb-open .stage{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:8px}
+
+/* End of round */
+.answer-box{font-size:clamp(18px,3.4vw,22px);font-weight:950;line-height:1.3;letter-spacing:-.3px;background:#1c2440;border:2px solid var(--lime);border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.answer-box small{display:block;font-size:12px;color:var(--muted);font-weight:800;letter-spacing:0;margin-top:6px}
+.award{font-size:56px;font-weight:1000;letter-spacing:-2px;line-height:1;color:var(--lime);margin:4px 0}
+
+/* Dialogs — same look as the other games. */
+.guide{position:fixed;inset:0;margin:auto;border:1px solid #485477;border-radius:24px;background:#141b32;color:#f5f6ff;box-shadow:0 28px 90px #0009;width:min(570px,calc(100vw - 24px));max-height:calc(100dvh - 26px);padding:0;overflow:auto;overscroll-behavior:contain}
+.guide::backdrop{background:rgba(6,10,24,.84);backdrop-filter:blur(7px)}
+.guide-inner{padding:clamp(17px,3vw,30px)}
+.guide-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.guide-kicker{font-size:11px;font-weight:900;letter-spacing:1.8px;text-transform:uppercase;color:var(--lime)}
+.guide-step{font-size:11px;color:#aebbdc;border:1px solid #3c4869;border-radius:50px;padding:6px 10px;white-space:nowrap}
+.guide-progress{display:flex;gap:6px;margin:12px 0 17px}
+.guide-progress span{height:5px;flex:1;border-radius:8px;background:#34405d}
+.guide-progress span.active{background:var(--lime)}
+.guide-title{font-size:clamp(25px,4vw,34px);line-height:1.05;font-weight:950;letter-spacing:-1.25px;margin:0 0 9px;outline:none}
+.guide-lead{color:#c4cde6;line-height:1.45;margin:0 0 10px;font-size:clamp(13px,1.6vw,16px)}
+.guide-feature{border:1px solid #34425f;background:#1c2642;border-radius:14px;padding:14px;margin:12px 0}
+.guide-feature h3{font-size:12px;font-weight:950;letter-spacing:1px;color:#dce6fb;text-transform:uppercase;margin:0 0 8px}
+.guide-feature p{margin:0;font-size:14px;line-height:1.55;color:#c7d2ed}
+.guide-feature strong{color:#fff}
+.guide-flow{display:grid;gap:6px;margin:12px 0}
+.guide-flow div{display:flex;gap:10px;align-items:center;border-radius:10px;background:#1c2642;border:1px solid #34425f;padding:9px 11px;font-size:13px;line-height:1.35;color:#c7d2ed}
+.guide-flow b{flex:none;min-width:52px;text-align:center;border-radius:8px;padding:3px 6px;background:var(--lime);color:#17200e;font-size:12px}
+.guide-flow b.minus{background:#49292e;color:#ffbabd}
+.guide-control{display:flex;align-items:center;gap:10px;border-radius:9px;padding:10px;font-size:13px;line-height:1.35;margin:7px 0}
+.guide-control b{min-width:110px}
+.guide-control.green{background:#183d31;color:#b9f8d5}.guide-control.red{background:#49292e;color:#ffbabd}.guide-control.yellow{background:#4a3c17;color:#ffe7a8}.guide-control.grey{background:#262c40;color:#c2c9de}
+.guide-tip{font-size:13px;line-height:1.4;color:#cdd6eb;padding:11px 13px;border-radius:9px;background:#27334f;margin:7px 0}
+.guide-tip strong{display:block;color:#fff;margin-bottom:3px}
+.guide-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;border-top:1px solid #34405d;padding-top:14px}
+.guide-note{font-size:12px;color:#aab7d6;line-height:1.4}
+.guide-buttons{display:flex;gap:9px;flex-shrink:0}
+.guide-back{border:1px solid #4a5674;color:#e0e8fb;background:#25304d;border-radius:12px;min-height:46px;padding:10px 17px;font-size:14px;font-weight:850}
+.guide-next{border:0;border-radius:12px;background:var(--lime);color:#17200e;font-size:14px;font-weight:950;min-height:46px;min-width:145px;padding:10px 18px}
+.guide-next:disabled{opacity:.45}
+
+@media(max-width:520px){
+  .guide-footer{flex-direction:column;align-items:stretch}
+  .guide-buttons{width:100%}
+  .guide-back,.guide-next{flex:1;min-width:0}
+  .home-label,.help-label{display:none}
+  .stat{padding:4px 6px;display:flex;align-items:baseline;justify-content:center;gap:5px}
+  .stat small{font-size:9px;letter-spacing:.8px}
+  .stat b{font-size:16px}
+}
+@media(max-height:700px){
+  .btn.solve{min-height:44px}
+  .ask input,.ask button{min-height:46px}
+}
+@media(max-width:360px){
+  .hint-long{display:none}.hint-short{display:inline}
+  .tools .chip-btn{padding:6px 9px}
+  .hud{gap:4px}
+  .stat{padding:4px 3px;gap:3px}
+  .stat small{font-size:8px;letter-spacing:.3px}
+  .stat b{font-size:14px}
+  .stat.points{flex:1.35}
+}
+
+/* ---------- Letter Wars ---------- */
+/* Tiles: lime = you, purple = teammate. A small mark in the corner too, so it isn't colour alone. */
+.lw-tiles .tile{--t:44px}
+.lw-tiles .tile.you::before,.lw-tiles .tile.mate::before{position:absolute;left:3px;top:2px;font-size:calc(var(--t)*.2);line-height:1;opacity:.75}
+.lw-tiles .tile.you::before{content:"●"}
+.lw-tiles .tile.mate::before{content:"◆"}
+.tile.staged{background:#2c3a1c;border:2px dashed var(--lime);color:var(--lime)}
+.tile.cursor{border-color:var(--lime);animation:blink 1.1s steps(2,start) infinite}
+@keyframes blink{to{border-color:transparent}}
+.legend{display:flex;gap:14px;font-size:12px;font-weight:850;color:var(--muted)}
+.legend span::before{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;content:"";vertical-align:-1px}
+.key-you::before{background:var(--lime)}
+.key-mate::before{background:var(--purple)}
+.source b{color:#a9b3cf}
+
+/* Round reveal */
+.reveal .cat-emoji{font-size:64px;line-height:1;margin:4px 0 8px}
+.reveal-bar{height:5px;border-radius:5px;background:#34405d;overflow:hidden;margin-top:6px}
+.reveal-bar span{display:block;height:100%;width:0;background:var(--lime);animation:fill linear forwards}
+@keyframes fill{to{width:100%}}
+
+/* Play screen */
+.lw .hud .stat.bad b{color:var(--red)}
+.timer{height:6px;border-radius:6px;background:#252d48;overflow:hidden}
+.timer span{display:block;height:100%;background:var(--lime);transition:width .1s linear}
+.timer span.low{background:var(--red)}
+.cat-banner{text-align:center;font-size:clamp(18px,4.6vw,24px);font-weight:1000;letter-spacing:-.4px}
+.cat-banner b{color:var(--lime)}
+.team{display:grid;gap:8px;padding:10px 12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.who{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"ava nm" "ava tag";align-items:center;column-gap:8px;border-radius:12px;padding:5px 9px;background:#1c2440;border:2px solid transparent;min-width:0}
+.who .ava{grid-area:ava;font-size:24px}
+.who .nm{grid-area:nm;font-weight:950;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:1.2}
+.who .turn-tag{grid-area:tag;justify-self:start;font-size:9px;font-weight:950;letter-spacing:.8px;text-transform:uppercase;color:#7d88a8;line-height:1.5;white-space:nowrap}
+.who.on{border-color:var(--lime);background:#232f2a}
+.who.mate.on{border-color:var(--purple);background:#25223f}
+.who.on .turn-tag{color:var(--lime)}
+.who.mate.on .turn-tag{color:#c9c2ff}
+.who.mate.on .turn-tag{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+.bubble{position:absolute;left:8px;top:-26px;font-size:30px;opacity:0;pointer-events:none;transform:translateY(8px) scale(.6)}
+.bubble.show{animation:pop 1.7s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:translateY(8px) scale(.6)}15%{opacity:1;transform:translateY(-4px) scale(1.15)}25%{transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+.word{min-height:52px;display:grid;place-items:center}
+.word-empty{margin:0;color:#7d88a8;font-size:14px;font-weight:800}
+.lw .status{font-size:14px;min-height:20px}
+
+.ask-box{background:#25223f;border:2px solid var(--purple);border-radius:16px;padding:12px;text-align:center}
+.ask-box p{margin:0 0 8px;font-size:15px;line-height:1.4}
+.ask-box b{color:#fff}
+.ask-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ask-btns .btn{margin:0;min-height:50px;font-size:16px}
+kbd{font:inherit;font-size:11px;opacity:.65;border:1px solid currentColor;border-radius:5px;padding:0 4px;margin-left:4px}
+
+.controls{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.kb{display:grid;gap:5px}
+.kb-row{display:flex;gap:5px;justify-content:center}
+.key{flex:1 1 0;max-width:46px;min-width:0;min-height:44px;border-radius:9px;border:1px solid #47526e;background:#252d48;color:var(--text);font-weight:950;font-size:17px;padding:0}
+.key.wide{flex:1.5 1 0;max-width:70px;font-size:14px}
+.key.enter{background:var(--lime);color:#17200e;border-color:var(--lime)}
+.key.on{background:#2c3a1c;border:2px solid var(--lime);color:var(--lime)}
+.kb.off .key:not(.wide){opacity:.45}
+.key:disabled{cursor:default}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr);gap:6px}
+.acts .chip-btn{min-height:42px;padding:6px 8px;overflow:hidden;text-overflow:ellipsis}
+.acts small{opacity:.7}
+.acts .submit{background:var(--purple);border-color:var(--purple);color:#17142a}
+.reacts{display:flex;justify-content:center;gap:8px}
+.react{border:1px solid #3b4766;background:#1c2440;border-radius:999px;width:46px;height:40px;font-size:21px;padding:0}
+.react:active:not(:disabled){transform:scale(.92)}
+
+.board{padding:10px 12px}
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rows li{display:grid;grid-template-columns:22px 1fr auto 44px;align-items:center;gap:8px;font-size:14px;padding:5px 8px;border-radius:9px;background:#1c2440}
+.rows li.me{background:#26331f;outline:1px solid #5d7b33}
+.rows .rk{font-weight:1000;color:var(--muted);text-align:center}
+.rows .tn{font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rows b{text-align:right;font-variant-numeric:tabular-nums;font-size:16px}
+.rows .dots{color:var(--muted);font-size:9px;letter-spacing:1px}
+.ok{color:var(--green);font-weight:900}
+.bad{color:var(--red);font-weight:900}
+.rows.final{margin:0 0 6px;text-align:left}
+.rows.final li{grid-template-columns:22px 1fr 44px}
+.rows.final .tn small{display:block;font-size:12px;margin-top:1px}
+.dbg{font-size:10px;color:#9aa5c4;white-space:pre-wrap;margin:0;background:#0f1428;border-radius:8px;padding:6px;max-height:90px;overflow:auto}
+
+/* Results */
+.answer-box{display:grid;justify-items:center;gap:8px}
+.answer-box.miss{border-color:var(--red)}
+.rounds{display:grid;gap:5px;margin:0 0 14px;text-align:left}
+.rounds div{display:grid;grid-template-columns:1fr auto 40px;gap:8px;font-size:14px;padding:7px 10px;border-radius:10px;background:#1c2440}
+.rounds i{font-style:normal;text-align:right;font-weight:900}
+.rounds .ok b{color:var(--green)}.rounds .bad b{color:var(--red)}
+
+@media(max-height:740px){
+  .key{min-height:40px}
+  .who{padding:4px 8px}.who .ava{font-size:18px}
+  .react{height:34px;font-size:18px}
+  .acts .chip-btn{min-height:38px}
+  .team{gap:5px;padding:8px 10px}
+}
+@media(max-height:640px){
+  .lw .board{display:none}
+  .cat-banner{font-size:17px}
+  .key{min-height:36px;font-size:15px}
+  .reacts{gap:5px}.react{width:40px;height:32px}
+}
+@media(max-width:370px){.acts .w{display:none}.acts .chip-btn{font-size:12px}}
+
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="../" aria-label="All games">← <span class="home-label">Games</span></a>
+  <div class="brand" aria-label="Letter Wars">Letter <span>Wars</span></div>
+  <div class="top-actions">
+    <button class="chip-btn" id="muteBtn" type="button" aria-label="Mute sounds">🔊</button>
+    <button class="chip-btn" id="helpBtn" type="button" aria-label="How to play">❔<span class="help-label"> How to play</span></button>
+  </div>
+</header>
+
+<main class="stage" id="stage"></main>
+
+<dialog id="guide" class="guide" aria-labelledby="guideTitle">
+ <div class="guide-inner">
+  <div class="guide-top">
+   <span class="guide-kicker">🔠 Letter Wars · How to play</span>
+   <span class="guide-step" id="guideCount">STEP 1 OF 4</span>
+  </div>
+  <div class="guide-progress" id="guideProgress"><span></span><span></span><span></span><span></span></div>
+  <h2 class="guide-title" id="guideTitle" tabindex="-1"></h2>
+  <p class="guide-lead" id="guideLead"></p>
+  <div data-step="0">
+   <div class="guide-feature"><h3>Example: Animals</h3><p>You add <strong>T</strong>. Your teammate adds <strong>I</strong>. You add <strong>G</strong>… if you were both thinking of TIGER, great. If they were heading for TIGON, you'll find out.</p></div>
+  </div>
+  <div data-step="1">
+   <div class="guide-flow">
+    <div><b>Add</b><span>Put one letter on the end of the word.</span></div>
+    <div><b>Pass</b><span>Hand the turn over without a letter. Your team gets 3 passes per match.</span></div>
+    <div><b>Undo</b><span>Take back the last letter, once per match. It's still your turn afterwards.</span></div>
+    <div><b>Submit</b><span>Ask your teammate to submit the word as it stands.</span></div>
+   </div>
+  </div>
+  <div data-step="2">
+   <div class="guide-control green"><b>✓ Right answer</b><span>The word is on the category's list: you score its points.</span></div>
+   <div class="guide-control red"><b>✕ Not on the list</b><span>No points this round.</span></div>
+   <div class="guide-control yellow"><b>⏱ Time's up</b><span>Submit before the timer runs out, or the round scores nothing.</span></div>
+   <div class="guide-tip"><strong>🤷 🤔 💡 😱 🎉</strong>The reaction buttons never cost a turn. Use them to say how it's going.</div>
+  </div>
+  <div data-step="3">
+   <div class="guide-flow">
+    <div><b>1–10</b><span>Points per letter, shown on each tile.</span></div>
+    <div><b>+2</b><span>For the 5th letter and every letter after it.</span></div>
+    <div><b>5</b><span>Rounds per match, a minute each. The team with the most points wins.</span></div>
+   </div>
+   <div class="guide-tip"><strong>🤖 Stand-in players</strong>Computer-controlled players who fill empty spaces so matches can start without waiting. In this prototype everyone except you is one.</div>
+  </div>
+  <div class="guide-footer">
+   <span class="guide-note" id="guideNote"></span>
+   <div class="guide-buttons">
+    <button type="button" class="guide-back" id="guideBack" hidden>← Back</button>
+    <button type="button" class="guide-next" id="guideNext">Next →</button>
+   </div>
+  </div>
+ </div>
+</dialog>
+
+<script>
+(()=>{
+'use strict';
+const GAME={"id": "letter-wars", "key": "letterwars", "name": "Letter Wars"};
+const GUIDE_STEPS=[{"title": "Spell it together", "lead": "Each round has a category, like Animals. You and your teammate build one answer between you, one letter each, taking turns. You can't talk, so watch their letters and work out what they're spelling.", "note": "Your teammate in this prototype is a stand-in 🤖."}, {"title": "On your turn", "lead": "Type a letter and press Enter, or tap a letter and then Add. Then it's your teammate's turn.", "note": "Passes and the undo are shared by your team for the whole match."}, {"title": "Agree to submit", "lead": "Both of you must have added at least one letter before a word can be submitted, and your teammate has to agree. If they say keep going, they add the next letter.", "note": "With a keyboard, pressing Enter twice on your turn also submits."}, {"title": "Points and rounds", "lead": "Each letter is worth points, like a tile game: rare letters like Z, Q and X are worth the most. Words of 5 letters or more get a bonus too.", "note": "Ready? Start a match."}];
+/* ---------- Shared helpers (the same in every Word Dash solo game) ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const readJSON=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f;}catch(_){return f;}};
+const writeJSON=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}};
+const removeKey=k=>{try{localStorage.removeItem(k);}catch(_){}};
+const K=name=>GAME.key+'.'+name;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const U=s=>String(s).toUpperCase();
+const VOW='aeiou',ABC='abcdefghijklmnopqrstuvwxyz';
+const isV=c=>VOW.includes(c);
+const vc=w=>[...w].filter(isV).length;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const plural=(n,one,many=one+'s')=>n+' '+(n===1?one:many);
+const tiles=(w,cls='')=>`<span class="tiles">${[...w].map(c=>`<span class="tile ${cls}">${esc(c)}</span>`).join('')}</span>`;
+// Simple plurals count as the same word for "already used" checks.
+const stem=w=>w.length>4&&w.endsWith('es')&&/(s|x|z|ch|sh)es$/.test(w)?w.slice(0,-2):w.length>3&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w;
+
+// Grammar words that make poor puzzle answers.
+const STOP=new Set('the and for are she her his him its they them their you your our was were been being did does doing had has have such few many much more most some any anything nothing something everything non vol fig etc per via than then there here where when what which who whom whose why how this that these those with from into onto upon about above below over under said also just only very not nor but yet may might must can could would should will shall one two three four five six seven eight nine ten other another same self ones'.split(' '));
+const BLOCK=new Set(['ass','arse','anal','anus','bitch','boob','boobs','cock','cum','cunt','dick','dildo','dyke','fag','faggot','fuck','fucker','fucking','homo','horny','jizz','nazi','nigga','nigger','orgasm','penis','piss','porn','pussy','rape','rapist','semen','sex','sexy','shit','slut','sperm','spunk','tit','tits','twat','vagina','whore','wank','wanker','retard','bastard','bollocks']);
+// Extra words that generated content (like example sentences) should avoid. Typed words can still use them.
+const SENSITIVE=new Set(['kill','killed','killing','killer','suicide','drug','drugs','cocaine','heroin','murder','murdered','corpse','gun','guns','shot','shoot','dead','death','die','died','blood','bomb','war','drunk','beer','wine','alcohol','cigarette','naked','breast','breasts','god','jesus','christ','church','prayer','pray','bible','allah','racist','hate','sexual','lover','kiss','bed','divorce','pregnant','abortion','cancer','disease','slave','slavery','torture','victim','prison','arrest','crime','criminal','steal','stole','stolen','hell','damn']);
+const blocked=w=>BLOCK.has(w)||BLOCK.has(stem(w));
+const sensitive=w=>blocked(w)||SENSITIVE.has(w)||SENSITIVE.has(stem(w));
+// Plurals like CARS make weaker answers than CAR.
+const plural_s=w=>/[^su]s$/.test(w);
+
+/* ---------- Analytics: events go to the existing GTM dataLayer. Never words or answers. ---------- */
+const reported=new Set();
+function track(event,params={}){
+  try{(window.dataLayer=window.dataLayer||[]).push({event,game_id:GAME.id,mode:'solo',...params});}catch(_){}
+}
+function trackOnce(key,event,params){if(reported.has(key))return;reported.add(key);track(event,params);}
+
+/* Time spent actually playing: pauses while the tab is hidden and while a word is being checked. */
+const Active=(()=>{
+  let acc=0,since=null,running=false,paused=0;
+  const now=()=>performance.now();
+  const tick=()=>{if(since!=null){acc+=now()-since;since=null;}};
+  const go=()=>{if(running&&!paused&&!document.hidden&&since==null)since=now();};
+  document.addEventListener('visibilitychange',()=>document.hidden?tick():go());
+  return {
+    start(base=0){acc=base;since=null;running=true;paused=0;go();},
+    stop(){tick();running=false;},
+    pause(){paused++;tick();},
+    resume(){paused=Math.max(0,paused-1);go();},
+    ms(){return Math.round(acc+(since!=null?now()-since:0));},
+  };
+})();
+
+/* ---------- Words ----------
+   Words come from our own API (api.word-dash.site), built from Wiktionary, SCOWL, wordfreq and
+   Tatoeba. If it can't be reached, the old sources take over: Datamuse finds words by spelling
+   pattern and the Free Dictionary API decides whether a typed word is real. A failed lookup is
+   "unavailable", never "not a word". Both caches are shared by every Word Dash solo game. */
+const Words=(()=>{
+  const WEEK=7*864e5,POOL='wordgames.pool.v3',DICT='wordgames.dict.v2';
+  const API='https://api.word-dash.site/v1';
+  let base=null;const queries=new Map();
+  const dict=new Map(Object.entries(readJSON(DICT,{})));
+  const apiDown=()=>trackOnce('api:word-dash','api_error',{provider:'word-dash-api',operation:'any',error_type:'network'});
+  // Our API: resolves to {status, json}; throws on network errors, timeouts and 5xx/429.
+  async function api(path,ms=9000,init){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+    try{
+      const r=await fetch(API+path,{...init,signal:c.signal});
+      if(r.status>=500||r.status===429)throw Error('HTTP '+r.status);
+      let json=null;try{json=await r.json();}catch(_){}
+      return {status:r.status,json};
+    }finally{clearTimeout(t);}
+  }
+  // Compact entries: [word, frequency per million, flags]. Flag 1 = a real, common word
+  // (has a part of speech, isn't a name). Flag 2 = a familiar noun that makes a good example.
+  // Flag 4 = an everyday word. Flag 8 = has a part of speech, however rare.
+  // The API's /pool sends these tuples with the same bits.
+  const fromApi=o=>{
+    const w=o.word,f=+o.freq||0,fl=o.flags||[],pos=!!o.pos&&!fl.includes('proper')&&!fl.includes('abbreviation');
+    const real=pos&&f>=1,ex=real&&o.pos==='noun'&&f>=2&&!blocked(w)&&!STOP.has(w);
+    return [w,f,(real?1:0)|(ex?2:0)|(real&&o.tier<=2?4:0)|(pos?8:0)];
+  };
+  const clean=w=>/^[a-z]{2,14}$/.test(w)&&!/^(.)\1+$/.test(w);
+
+  /* Fallback: Datamuse + Free Dictionary API (the sources before our API existed). */
+  // Datamuse's CDN caches each URL along with the Access-Control-Allow-Origin of whichever site
+  // asked first. Adding our host gives this site its own copy; a blocked request retries once.
+  const dm=params=>'https://api.datamuse.com/words?'+new URLSearchParams({...params,origin:location.host||'local'});
+  async function getJSON(url,ms=9000){
+    for(let attempt=0;;attempt++){
+      const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+      try{const r=await fetch(attempt?url+'&nocache='+Date.now().toString(36):url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(!Array.isArray(j))throw Error('Invalid reply');return j;}
+      catch(err){if(attempt||err.name==='AbortError')throw err;}
+      finally{clearTimeout(t);}
+    }
+  }
+  function parse(list){
+    const out=[];
+    for(const item of list){
+      const w=String(item?.word||'').toLowerCase();
+      if(!clean(w))continue;
+      const tags=item.tags||[];
+      const f=parseFloat((tags.find(t=>t.startsWith('f:'))||'f:0').slice(2))||0;
+      const pos=tags.some(t=>t==='n'||t==='v'||t==='adj'||t==='adv'),prop=tags.includes('prop');
+      const real=pos&&!prop&&f>=1,ex=real&&tags[0]==='n'&&f>=2&&!blocked(w)&&!STOP.has(w);
+      out.push([w,f,(real?1:0)|(ex?2:0)|(pos&&!prop?8:0)]);
+    }
+    return out;
+  }
+  // 8 spelling queries (every length from 3 to 10) plus 7 "nouns often described as red / young…"
+  // queries, which bring in everyday words (flag 4) that the spelling queries miss.
+  const FAMILIAR=['red','young','long','high','hot','great','small'];
+  function merge(lists){
+    const m=new Map();
+    for(const [w,f,fl] of lists.flat()){const e=m.get(w);if(e){e[1]=Math.max(e[1],f);e[2]|=fl;}else m.set(w,[w,f,fl]);}
+    return [...m.values()];
+  }
+  async function datamusePool(onProgress){
+    const jobs=[...[3,4,5,6,7,8,9,10].map(n=>({sp:'?'.repeat(n)})),...FAMILIAR.map(a=>({rel_jja:a,fam:1}))];
+    let done=0;
+    const res=await Promise.allSettled(jobs.map(({fam,...q})=>getJSON(dm({...q,md:'fp',max:'1000'}),12000)
+      .then(list=>parse(list).map(e=>fam&&(e[2]&1)?[e[0],e[1],e[2]|4]:e))
+      .finally(()=>onProgress?.(++done/jobs.length))));
+    const list=merge(res.map(r=>r.status==='fulfilled'?r.value:[]));
+    if(list.filter(e=>e[2]&2).length<300||list.filter(e=>e[2]&4).length<150){
+      trackOnce('api:datamuse','api_error',{provider:'datamuse',operation:'word_pool',error_type:res.some(r=>r.status==='rejected')?'network':'empty'});
+      throw Error(res.find(r=>r.status==='rejected')?.reason?.message||'Too few words returned');
+    }
+    return list;
+  }
+  async function dictEntry(w){
+    for(let attempt=0;attempt<2;attempt++){
+      if(attempt)await new Promise(r=>setTimeout(r,700));
+      const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
+      try{
+        const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w),{signal:c.signal});
+        if(r.status===404)return {status:'invalid'};
+        if(r.ok){let data=null;try{data=await r.json();}catch(_){}return Array.isArray(data)?{status:'valid',data}:{status:'unavailable'};}
+      }catch(_){}finally{clearTimeout(t);}
+    }
+    trackOnce('api:dictionary','api_error',{provider:'dictionaryapi',operation:'lookup',error_type:'network'});
+    return {status:'unavailable'};
+  }
+
+  /* Public */
+  // The shared pool: the 15,000 most frequent playable words of 3–10 letters, cached for a week.
+  async function loadBase(onProgress){
+    if(base)return base;
+    const cached=readJSON(POOL,null);
+    if(cached&&Date.now()-cached.at<WEEK&&Array.isArray(cached.list)){base=cached.list;return base;}
+    let list=null;
+    try{
+      const {status,json}=await api('/pool?format=compact&size=15000',15000);
+      const data=status===200&&Array.isArray(json?.data)?json.data.filter(e=>Array.isArray(e)&&clean(e[0])):[];
+      if(data.length>=2000)list=data;
+    }catch(_){}
+    if(!list){
+      apiDown();
+      try{list=await datamusePool(onProgress);}
+      catch(err){if(cached?.list){base=cached.list;return base;}throw err;}
+    }
+    onProgress?.(1);
+    base=list;writeJSON(POOL,{at:Date.now(),list});
+    return base;
+  }
+  // Words matching a spelling pattern (? = one letter, * = any run), most frequent first.
+  async function query(pattern,max=1000){
+    const key=pattern+'|'+max;
+    if(queries.has(key))return queries.get(key);
+    let list;
+    try{
+      const {status,json}=await api('/search?'+new URLSearchParams({pattern,limit:String(Math.min(max,1000)),sort:'freq',sensitive:'1'}));
+      if(status!==200||!Array.isArray(json?.data))throw Error('HTTP '+status);
+      list=json.data.filter(o=>clean(o.word)).map(fromApi);
+    }catch(_){apiDown();list=parse(await getJSON(dm({sp:pattern,md:'fp',max:String(max)}),9000));}
+    queries.set(key,list);return list;
+  }
+  // Common real words from the pool: {len} or {min,max}, minimum frequency, nouns only (ex),
+  // everyday words only (fam). Most familiar first.
+  function common({len,min=3,max=14,minF=2,ex=false,fam=false}={}){
+    const seen=new Set(),out=[];
+    for(const [w,f,fl] of base||[]){
+      if(!(fl&1)||(ex&&!(fl&2))||(fam&&!(fl&4))||f<minF||seen.has(w)||blocked(w))continue;
+      if(len?w.length!==len:w.length<min||w.length>max)continue;
+      seen.add(w);out.push([w,f]);
+    }
+    return out.sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+  }
+  // Everyday words when there are enough of them, otherwise any common word.
+  function familiar(opts,need=40){const f=common({...opts,fam:true});return f.length>=need?f:common(opts);}
+  // Very common pool words skip the lookup. Rarer ones are always looked up.
+  const known=w=>(base||[]).some(e=>e[0]===w&&(e[2]&1)&&e[1]>=4);
+  const store=()=>writeJSON(DICT,Object.fromEntries([...dict].slice(-800)));
+  const pending=new Map();
+  // 'valid' | 'invalid' | 'unavailable'. Blocked words (451) count as invalid.
+  async function check(w){
+    try{
+      const {status}=await api('/words/'+encodeURIComponent(w),7000);
+      if(status===200)return 'valid';
+      if(status===404||status===451)return 'invalid';
+      throw Error('HTTP '+status);
+    }catch(_){apiDown();return (await dictEntry(w)).status;}
+  }
+  // strict skips the "common pool word" shortcut.
+  async function lookup(w,strict=false){
+    if(!strict&&known(w))return 'valid';
+    if(dict.has(w))return dict.get(w);
+    if(pending.has(w))return pending.get(w);
+    const p=check(w).then(r=>{if(r!=='unavailable'){dict.set(w,r);store();}return r;});
+    pending.set(w,p);
+    try{return await p;}finally{pending.delete(w);}
+  }
+  // The full entry, in the Free Dictionary API's shape: [{meanings:[{partOfSpeech, definitions:
+  // [{definition, example?}]}]}]. Our API's example sentences hang off each part of speech's
+  // first definition.
+  async function entry(w){
+    let r;
+    try{
+      const q=encodeURIComponent(w);
+      const [d,s]=await Promise.all([api('/words/'+q+'/definitions',8000),api('/sentences?'+new URLSearchParams({word:w,min_words:'6',max_words:'20',limit:'5'}),8000)]);
+      if(d.status===404||d.status===451)r={status:'invalid'};
+      else if(d.status!==200||!Array.isArray(d.json?.senses))throw Error('HTTP '+d.status);
+      else{
+        const byPos=new Map();
+        for(const x of d.json.senses){if(!byPos.has(x.pos))byPos.set(x.pos,[]);byPos.get(x.pos).push({definition:x.definition});}
+        const meanings=[...byPos].map(([partOfSpeech,definitions])=>({partOfSpeech,definitions}));
+        const first=meanings[0]?.definitions[0]?.definition||'';
+        for(const x of (s.status===200&&s.json?.data)||[])meanings[0]?.definitions.push({definition:first,example:x.text,source:x.source?.name});
+        r=meanings.length?{status:'valid',data:[{word:w,meanings}]}:{status:'invalid'};
+      }
+    }catch(_){apiDown();r=await dictEntry(w);}
+    if(r.status!=='unavailable'){dict.set(w,r.status);store();}
+    return r;
+  }
+  return {loadBase,query,lookup,entry,common,familiar,known,get base(){return base;}};
+})();
+
+/* Check a typed word: format, friendliness, then the dictionary. Returns null if fine, or a message. */
+async function checkWord(w,{min=2}={}){
+  if(!w)return {msg:'Enter a word first.'};
+  if(!/^[a-z]+$/.test(w))return {msg:'Please enter a single word using the letters A–Z only.'};
+  if(w.length<min)return {msg:`Words need at least ${min} letters.`};
+  if(blocked(w))return {msg:'Let’s keep it friendly. Try another word.'};
+  Active.pause();
+  try{
+    const r=await Words.lookup(w);
+    if(r==='unavailable')return {msg:'We couldn’t check that word right now. Please try again.',retry:true};
+    if(r==='invalid')return {msg:'That doesn’t appear to be a valid English word.'};
+    return null;
+  }finally{Active.resume();}
+}
+
+/* ---------- Sound (respects the mute button) ---------- */
+const Sound=(()=>{
+  let ctx=null,muted=readJSON(K('muted'),false);
+  const TUNES={yes:[[660,.09],[880,.14]],no:[[260,.12],[196,.18]],win:[[523,.1],[659,.1],[784,.1],[1047,.25]],fail:[[330,.14],[247,.24]],tick:[[880,.05]],hit:[[392,.06],[523,.1]],hurt:[[220,.1],[165,.16]],coin:[[988,.07],[1319,.12]]};
+  function play(kind){
+    if(muted)return;
+    try{
+      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+      let t=ctx.currentTime;
+      for(const [f,d] of TUNES[kind]||[]){
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.type='triangle';o.frequency.value=f;
+        g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+        o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+.02);t+=d*.9;
+      }
+    }catch(_){}
+  }
+  function sync(){const b=$('muteBtn');b.textContent=muted?'🔇':'🔊';b.setAttribute('aria-label',muted?'Unmute sounds':'Mute sounds');}
+  function toggle(){muted=!muted;writeJSON(K('muted'),muted);sync();}
+  return {play,toggle,sync};
+})();
+$('muteBtn').onclick=Sound.toggle;Sound.sync();
+
+/* ---------- Screens ---------- */
+function render(html,playing=false){
+  document.body.classList.toggle('playing',playing);
+  if(!playing)document.body.classList.remove('kb-open');
+  $('stage').innerHTML=html;
+  if(playing)syncViewport();
+}
+function setStatus(text,kind){const s=$('status');if(!s)return;s.textContent=text;s.className='status'+(kind?' '+kind:'');}
+function shakeInput(){const f=$('askForm');if(!f)return;f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');}
+function loadingCard(title,text){render(`<section class="card"><div class="spinner"></div><h1>${title}</h1><p class="lead" id="loadText">${text}</p></section>`);}
+const setLoad=t=>{const el=$('loadText');if(el)el.textContent=t;};
+function errorCard(err,retry,back,{title='The word service didn’t answer',lead=`${GAME.name} gets its words live from the Word Dash word service, and that didn’t work just now. Check your connection and try again.`}={}){
+  render(`<section class="card"><p class="kicker">Couldn’t start</p><h1>${title}</h1>
+    <p class="lead">${lead}</p>${err?`<p class="msg error">${esc(err?.message||err)}</p>`:''}
+    <button class="btn" id="retryBtn" type="button">Try again</button>
+    <button class="btn secondary" id="backBtn" type="button">Back</button></section>`);
+  $('retryBtn').onclick=retry;$('backBtn').onclick=back;
+}
+// Difficulty buttons for a start screen. Returns markup; call bindDiffs after render.
+function diffPicker(list,current,labels,descs){
+  return `<p class="label">Difficulty</p>
+    <div class="diffs" style="--n:${list.length}" role="group" aria-label="Difficulty">${list.map(d=>`<button class="diff" type="button" data-d="${d}" aria-pressed="${d===current}">${labels[d]}</button>`).join('')}</div>
+    <p class="diff-desc" id="diffDesc">${descs[current]}</p>`;
+}
+function bindDiffs(descs,onPick){
+  document.querySelectorAll('.diff').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('.diff').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    $('diffDesc').textContent=descs[b.dataset.d];onPick(b.dataset.d);
+  });
+}
+const pills=items=>`<div class="pills">${items.filter(Boolean).map(([k,v])=>`<span class="pill">${k} <b>${v}</b></span>`).join('')}</div>`;
+const SOURCE=`<p class="source">Words from the <a href="https://api.word-dash.site/v1/licences" target="_blank" rel="noopener noreferrer">Word Dash word service</a>, built from Wiktionary (CC BY-SA), SCOWL and wordfreq.</p>`;
+const askForm=({label,placeholder='Enter a word',button='Go',extra=false,max=24,pattern=''})=>`<form class="ask" id="askForm" autocomplete="off">
+    ${label?`<label for="wordInput">${label}</label>`:''}
+    <div class="ask-row">
+      <input id="wordInput" name="word" type="text" placeholder="${placeholder}" maxlength="${max}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send"${pattern?` data-allow="${pattern}"`:''}>
+      <button type="submit" id="askBtn">${button}</button>
+    </div>${extra?'<p class="extra" id="extra"></p>':''}
+  </form>`;
+const readInput=()=>{const i=$('wordInput');return i?i.value.trim().toLowerCase().replace(/\s+/g,''):'';};
+function clearInput(){const i=$('wordInput');if(i){i.value='';i.focus();i.dispatchEvent(new Event('input'));}}
+
+/* ---------- Keep controls visible when the phone keyboard opens ---------- */
+function syncViewport(){
+  const vv=window.visualViewport,h=vv?vv.height:innerHeight;
+  document.documentElement.style.setProperty('--app-h',h+'px');
+  if(document.body.classList.contains('playing')){
+    document.body.classList.toggle('kb-open',!!vv&&h<innerHeight*.78&&document.activeElement?.id==='wordInput');
+    if(vv&&vv.offsetTop)window.scrollTo(0,0);
+  }
+}
+window.visualViewport?.addEventListener('resize',syncViewport);
+window.visualViewport?.addEventListener('scroll',syncViewport);
+window.addEventListener('resize',syncViewport);
+document.addEventListener('focusout',()=>setTimeout(syncViewport,50));
+
+/* ---------- How to play ---------- */
+const Guide=(()=>{
+  const dialog=$('guide'),pages=[...dialog.querySelectorAll('[data-step]')],bars=[...$('guideProgress').children],n=pages.length;
+  let step=0,firstVisit=!readJSON(K('seenGuide'),false),onClose=null;
+  function display(i){
+    step=i;const s=GUIDE_STEPS[i];
+    pages.forEach(p=>p.hidden=Number(p.dataset.step)!==i);
+    bars.forEach((b,j)=>b.classList.toggle('active',j<=i));
+    $('guideTitle').textContent=s.title;$('guideLead').textContent=s.lead;$('guideNote').textContent=s.note;
+    $('guideCount').textContent=`STEP ${i+1} OF ${n}`;
+    $('guideBack').hidden=i===0;$('guideNext').textContent=i===n-1?'Let’s play →':'Next →';
+    dialog.scrollTop=0;$('guideTitle').focus({preventScroll:true});
+  }
+  function open(entry='help_button'){if(dialog.open)return;dialog.showModal();display(0);track('help_open',{entry_point:entry});}
+  function close(){writeJSON(K('seenGuide'),true);firstVisit=false;dialog.close();}
+  $('guideBack').onclick=()=>display(step-1);
+  $('guideNext').onclick=()=>step<n-1?display(step+1):close();
+  dialog.addEventListener('cancel',e=>{if(firstVisit)e.preventDefault();});
+  return {open,get firstVisit(){return firstVisit;}};
+})();
+$('helpBtn').onclick=()=>Guide.open();
+
+/* ====================== Letter Wars ====================== */
+/* LW-ENGINE-START */
+/* Letter Wars rules engine. Pure and deterministic: no DOM, no timers, no network. Time is passed
+   in as `now` (ms) and randomness comes from a seeded generator, so tests can replay any match.
+   The page and the stand-in players both change a match only through LW.act(), with the same rules. */
+const LW=(()=>{
+'use strict';
+
+/* ---------- Defaults (every one can be overridden per match) ---------- */
+const CONFIG={
+  rounds:5,
+  roundSeconds:60,
+  passes:3,            // shared by the team for the whole match
+  undos:1,             // the one Phase 1 power-up: take back the last letter, once per match
+  opponents:3,         // stand-in teams to play against
+  minLetters:2,
+  maxLetters:16,
+  letterValues:{a:1,b:3,c:3,d:2,e:1,f:4,g:2,h:4,i:1,j:8,k:5,l:1,m:3,n:1,o:1,p:3,q:10,r:1,s:1,t:1,u:1,v:4,w:4,x:8,y:4,z:10},
+  lengthBonus:{from:5,per:2}, // +2 for the 5th letter and every letter after it
+  invalidPoints:0,
+  retryOnInvalid:false,       // true: a wrong answer clears the word and the round carries on
+  reactionCooldownMs:3000,
+  bot:{thinkMinMs:900,thinkMaxMs:2600,respondMinMs:700,respondMaxMs:1700,safetyMs:1500,urgentMs:10000,mistakeScale:1},
+};
+const REACTIONS={shrug:{emoji:'🤷',label:'No clue'},think:{emoji:'🤔',label:'Thinking'},idea:{emoji:'💡',label:'Got it!'},oh:{emoji:'😱',label:'Oh no!'},nice:{emoji:'🎉',label:'Nice!'}};
+
+/* How each stand-in plays. submit: chance of submitting a right answer when it could;
+   stretch: liking for longer words; think: delay multiplier; mistake: chance of switching to a
+   different word that still fits (a misunderstanding); slip: chance of a believable misspelling
+   (C for K, I for Y…) that leads nowhere; pass: chance of passing. */
+const PERSONAS={
+  decisive:{submit:.8,stretch:.2,think:.8,mistake:.07,slip:.03,pass:.02},
+  steady:{submit:.7,stretch:.35,think:1,mistake:.06,slip:.02,pass:.03},
+  hesitant:{submit:.55,stretch:.3,think:1.3,mistake:.11,slip:.04,pass:.1},
+  risky:{submit:.35,stretch:.7,think:.9,mistake:.14,slip:.05,pass:.04},
+};
+
+/* ---------- Categories ----------
+   Single-word answers only, roughly most familiar first (the stand-ins favour earlier ones).
+   "eye|eyes" means EYE is the answer and EYES is also accepted. Generous on purpose: a fair answer
+   being refused feels far worse than a borderline one being allowed. */
+const RAW={
+  animals:['Animals','🦁',`cat dog horse cow pig sheep goat rabbit mouse rat lion tiger bear wolf fox deer elephant giraffe zebra monkey gorilla
+    panda koala kangaroo camel hippo|hippos hippopotamus rhino rhinoceros cheetah leopard jaguar panther puma cougar lynx hyena badger otter beaver
+    squirrel hedgehog hamster gerbil ferret weasel stoat mole bat whale dolphin shark seal walrus octopus squid crab lobster shrimp jellyfish starfish
+    eel salmon trout cod tuna goldfish frog toad newt snake cobra python viper lizard gecko iguana crocodile alligator tortoise turtle chameleon
+    eagle hawk falcon owl parrot penguin ostrich emu flamingo pelican swan duck goose chicken hen turkey pigeon dove crow raven magpie robin sparrow
+    peacock puffin heron stork vulture kingfisher woodpecker hummingbird toucan bee wasp ant beetle butterfly moth spider scorpion snail slug worm
+    caterpillar ladybird ladybug grasshopper cricket dragonfly mosquito fly termite donkey mule llama alpaca yak bison buffalo moose elk reindeer
+    caribou antelope gazelle impala gnu wildebeest meerkat mongoose lemur sloth armadillo anteater aardvark platypus wombat possum opossum raccoon
+    skunk chipmunk porcupine chinchilla capybara tapir warthog boar ox lamb calf foal kitten puppy cub orangutan chimpanzee baboon gibbon narwhal
+    manatee seahorse stingray orca beluga tarantula ocelot bobcat coyote jackal dingo wolverine mink marten albatross crane ibis finch canary
+    mammoth dodo salamander herring sardine koi`],
+  instruments:['Musical Instruments','🎸',`piano guitar drum|drums violin flute trumpet saxophone sax cello harp clarinet trombone tuba banjo ukulele
+    harmonica accordion organ keyboard bass oboe bassoon xylophone tambourine triangle cymbal|cymbals bagpipes viola mandolin sitar recorder
+    bugle cornet glockenspiel harpsichord marimba bongo|bongos kazoo lute lyre synthesizer synthesiser synth piccolo timpani tabla didgeridoo
+    maracas castanets gong cowbell zither fiddle euphonium sousaphone dulcimer ocarina theremin balalaika bodhran conga|congas djembe snare
+    vibraphone celesta clavichord melodica keytar horn shamisen koto bouzouki`],
+  monsters:['Monsters','👹',`vampire zombie werewolf ghost dragon goblin troll ogre witch mummy demon ghoul gremlin yeti bigfoot sasquatch kraken
+    hydra cyclops minotaur medusa gorgon basilisk banshee wraith orc golem phantom poltergeist chupacabra wendigo siren harpy behemoth leviathan
+    spectre specter bogeyman boogeyman boggart imp gargoyle griffin gryphon manticore chimera cerberus centaur sphinx dracula giant devil fiend
+    hag hobgoblin wyvern bunyip kelpie alien shapeshifter lich ghast`],
+  fruit:['Fruit','🍓',`apple banana orange grape pear peach plum cherry strawberry lemon lime mango pineapple melon watermelon kiwi coconut apricot
+    blueberry raspberry blackberry cranberry fig date grapefruit papaya pomegranate nectarine tangerine clementine satsuma mandarin lychee guava
+    passionfruit avocado tomato olive gooseberry kumquat persimmon quince rhubarb currant blackcurrant redcurrant elderberry mulberry cantaloupe
+    honeydew durian jackfruit starfruit dragonfruit plantain tamarind yuzu loquat physalis raisin sultana prune boysenberry`],
+  vegetables:['Vegetables','🥕',`carrot potato onion pea|peas bean|beans cabbage broccoli cauliflower lettuce cucumber pepper spinach celery leek
+    garlic mushroom tomato sweetcorn corn courgette zucchini aubergine eggplant pumpkin squash turnip parsnip radish beetroot beet kale asparagus
+    artichoke sprout|sprouts okra yam chard fennel shallot swede arugula rocket watercress cress chilli chili jalapeno gherkin marrow kohlrabi
+    endive chicory rhubarb edamame scallion`],
+  countries:['Countries','🌍',`france spain italy germany china japan india brazil canada mexico russia egypt kenya peru chile cuba iran iraq
+    israel ireland iceland norway sweden finland denmark poland greece turkey portugal austria belgium switzerland netherlands holland argentina
+    colombia venezuela australia nigeria ghana ethiopia morocco algeria tunisia libya sudan somalia uganda tanzania zambia zimbabwe angola
+    namibia botswana madagascar mozambique senegal mali niger chad cameroon rwanda pakistan afghanistan bangladesh nepal bhutan thailand vietnam
+    cambodia laos myanmar burma malaysia singapore indonesia philippines mongolia ukraine belarus moldova romania bulgaria serbia croatia slovenia
+    slovakia hungary albania latvia lithuania estonia georgia armenia azerbaijan kazakhstan uzbekistan syria lebanon jordan yemen oman qatar
+    kuwait bahrain jamaica haiti bolivia paraguay uruguay ecuador panama honduras guatemala nicaragua belize fiji samoa tonga malta cyprus
+    luxembourg monaco andorra liechtenstein scotland wales england britain`],
+  sports:['Sports','⚽',`football soccer rugby cricket tennis golf hockey basketball baseball netball volleyball badminton squash boxing wrestling
+    judo karate taekwondo fencing archery cycling rowing sailing swimming diving surfing skiing snowboarding skating skateboarding climbing
+    running athletics gymnastics triathlon marathon darts snooker billiards pool bowling bowls curling lacrosse handball polo softball rounders
+    hurling kickboxing canoeing kayaking motocross weightlifting powerlifting bobsleigh luge biathlon decathlon heptathlon pentathlon sprinting
+    hurdles javelin discus jousting dodgeball korfball shinty sumo parkour`],
+  jobs:['Jobs','👩‍🔧',`doctor nurse teacher chef baker builder plumber electrician farmer pilot lawyer dentist vet firefighter fireman police
+    officer postman postwoman mechanic engineer architect accountant banker butcher carpenter cleaner driver actor actress artist author writer
+    journalist librarian scientist surgeon pharmacist optician soldier sailor judge cashier waiter waitress barber hairdresser florist gardener
+    painter photographer singer dancer musician poet programmer developer designer editor chemist astronaut tailor jeweller jeweler locksmith
+    lifeguard paramedic detective receptionist secretary manager cook porter janitor caretaker miner fisherman blacksmith clown magician nanny
+    tutor professor lecturer translator interpreter courier chauffeur roofer welder glazier bricklayer decorator surveyor auctioneer zookeeper
+    beekeeper shepherd midwife therapist psychologist economist broker vicar priest`],
+  clothing:['Clothing','👕',`shirt trousers pants jeans dress skirt jacket coat jumper sweater hoodie scarf hat cap glove|gloves sock|socks
+    shoe|shoes boot|boots sandal|sandals trainer|trainers sneaker|sneakers tie belt blouse shorts vest cardigan pyjamas pajamas robe gown suit
+    tuxedo kilt sari kimono poncho cape cloak apron bikini swimsuit leggings tights stockings underwear briefs boxers mitten|mittens beanie
+    beret bonnet overalls dungarees blazer waistcoat raincoat anorak parka tracksuit uniform slipper|slippers loafers heels wellies wellingtons
+    tunic toga corset fedora sombrero bowtie onesie bra jumpsuit`],
+  body:['Parts of the Body','🦵',`head hair face eye|eyes ear|ears nose mouth lip|lips tongue tooth|teeth chin cheek|cheeks neck throat shoulder|shoulders
+    arm|arms elbow wrist hand|hands finger|fingers thumb nail|nails chest back stomach belly hip|hips leg|legs knee|knees ankle foot|feet toe|toes heel
+    brain heart lung|lungs liver kidney|kidneys skin bone|bones skull spine rib|ribs muscle forehead eyebrow eyelash eyelid jaw gum|gums palm knuckle calf
+    thigh shin waist navel pelvis collarbone kneecap tonsil appendix bladder intestine artery vein nerve armpit nostril temple torso abdomen`],
+};
+const norm=w=>String(w==null?'':w).toLowerCase().normalize('NFKD').replace(/[^a-z]/g,'');
+const CATEGORIES={};
+for(const [id,[name,emoji,list]] of Object.entries(RAW)){
+  const answers=[],accepted=new Set(),rank=new Map();
+  for(const entry of list.trim().split(/\s+/)){
+    const [main,...alts]=entry.split('|').map(norm);
+    if(!rank.has(main)){rank.set(main,answers.length);answers.push(main);}
+    accepted.add(main);alts.forEach(a=>accepted.add(a));
+  }
+  CATEGORIES[id]={id,name,emoji,answers,accepted,rank};
+}
+const isAnswer=(catId,w)=>CATEGORIES[catId].accepted.has(norm(w));
+// Answers that start with the letters so far and need at least one more letter.
+const extensions=(catId,prefix)=>{const p=norm(prefix);return CATEGORIES[catId].answers.filter(a=>a.length>p.length&&a.startsWith(p));};
+const fits=(catId,prefix)=>{const p=norm(prefix);return [...CATEGORIES[catId].accepted].some(a=>a.startsWith(p));};
+
+function score(word,cfg=CONFIG){
+  const w=norm(word),v=cfg.letterValues,b=cfg.lengthBonus;
+  let s=0;for(const c of w)s+=v[c]||0;
+  return s+Math.max(0,w.length-b.from+1)*b.per;
+}
+
+/* Small seeded generator (mulberry32). */
+function seeded(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const between=(R,lo,hi)=>lo+(hi-lo)*R();
+
+function merge(base,over){
+  const out={...base};
+  for(const [k,v] of Object.entries(over||{}))out[k]=v&&typeof v==='object'&&!Array.isArray(v)&&base[k]&&typeof base[k]==='object'?{...base[k],...v}:v;
+  return out;
+}
+
+/* ---------- Match state ---------- */
+/* teams: [{id,name,players:[{id,name,bot,persona}]}] (two players each).
+   categories: optional list of category ids, one per round; otherwise chosen with the seed,
+   preferring ones not in `avoid`. */
+function newMatch({seed=1,config,teams,categories,avoid=[]}={}){
+  const cfg=merge(CONFIG,config);
+  const R=seeded(seed);
+  if(!Array.isArray(teams)||!teams.length)throw Error('A match needs at least one team.');
+  let cats=categories;
+  if(!cats){
+    const ids=Object.keys(CATEGORIES),order=ids.map(id=>[id,(avoid.includes(id)?1:0)+R()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+    cats=[];while(cats.length<cfg.rounds)cats.push(order[cats.length%order.length]);
+  }
+  if(cats.length<cfg.rounds||cats.some(c=>!CATEGORIES[c]))throw Error('Unknown or missing category.');
+  return {
+    cfg,rand:R,seed,categories:cats.slice(0,cfg.rounds),roundIndex:-1,phase:'ready',round:null,history:[],events:[],
+    teams:teams.map(t=>({id:t.id,name:t.name,players:t.players.map(p=>({...p})),score:0,passes:cfg.passes,undos:cfg.undos,
+      letters:[],turn:0,turnNo:0,pending:null,mustLetter:false,done:false,result:null,mem:{},lastReact:{},stats:{proposals:0,rejections:0,passes:0,valid:0}})),
+  };
+}
+const teamOf=(s,id)=>s.teams.find(t=>t.id===id);
+const wordOf=t=>t.letters.map(l=>l.c).join('');
+const bothContributed=t=>t.players.every((_,i)=>t.letters.some(l=>l.by===i));
+const emit=(s,ev)=>{s.events.push(ev);return ev;};
+
+function startRound(s,now){
+  if(s.phase!=='ready'&&s.phase!=='roundOver')return {ok:false,error:'not_ready'};
+  s.roundIndex++;
+  const i=s.roundIndex;
+  s.round={index:i,cat:s.categories[i],startedAt:now,deadline:now+s.cfg.roundSeconds*1000,endedAt:null};
+  s.teams.forEach((t,ti)=>{
+    Object.assign(t,{letters:[],turn:(i+ti)%t.players.length,pending:null,mustLetter:false,done:false,result:null,mem:{},attempts:[]});
+    t.turnNo++;
+  });
+  s.phase='playing';
+  emit(s,{type:'round_start',round:i,cat:s.round.cat,at:now});
+  return {ok:true};
+}
+
+function finishRound(s,now){
+  s.round.endedAt=now;
+  s.history.push({index:s.round.index,cat:s.round.cat,results:s.teams.map(t=>({team:t.id,...t.result,intents:Object.fromEntries(Object.entries(t.mem).map(([p,m])=>[p,m.intent]))}))});
+  s.phase=s.roundIndex+1>=s.cfg.rounds?'matchOver':'roundOver';
+  emit(s,{type:'round_end',round:s.round.index,at:now});
+  if(s.phase==='matchOver')emit(s,{type:'match_end',at:now});
+}
+
+/* Ends the round when time is up. Safe to call as often as you like. */
+function tick(s,now){
+  if(s.phase!=='playing'||now<s.round.deadline)return false;
+  for(const t of s.teams)if(!t.done){
+    t.done=true;t.pending=null;t.result={word:wordOf(t),valid:false,points:0,reason:'timeout'};
+    emit(s,{type:'timeout',team:t.id,at:now});
+  }
+  finishRound(s,now);
+  return true;
+}
+
+function submit(s,t,now){
+  const word=wordOf(t),valid=isAnswer(s.round.cat,word);
+  const points=valid?score(word,s.cfg):s.cfg.invalidPoints;
+  emit(s,{type:'submit',team:t.id,valid,points,at:now});
+  if(!valid&&s.cfg.retryOnInvalid){
+    t.attempts.push(word);t.letters=[];t.turn=(t.pending.by+1)%t.players.length;t.pending=null;t.mustLetter=false;t.turnNo++;
+    return {valid,points:0,retry:true};
+  }
+  t.pending=null;t.done=true;t.turnNo++;
+  t.result={word,valid,points,reason:valid?'valid':'not_in_category',seconds:Math.round((now-s.round.startedAt)/100)/10};
+  t.score+=points;if(valid)t.stats.valid++;
+  if(s.teams.every(x=>x.done))finishRound(s,now);
+  return {valid,points};
+}
+
+const fail=error=>({ok:false,error});
+/* Apply one action. action: {type, player, turnNo?, letter?, accept?, emoji?}
+   Types: letter, pass, undo, propose, respond, react. Returns {ok, error?, ...}. */
+function act(s,teamId,action,now){
+  if(!action||typeof action!=='object')return fail('malformed');
+  const t=teamOf(s,teamId);
+  if(!t)return fail('no_team');
+  const p=action.player;
+  if(!Number.isInteger(p)||!t.players[p])return fail('no_player');
+  if(s.phase!=='playing')return fail('not_playing');
+  if(tick(s,now))return fail('time_up');
+  if(action.type==='react'){
+    if(!REACTIONS[action.emoji])return fail('bad_reaction');
+    if(now-(t.lastReact[p]??-Infinity)<s.cfg.reactionCooldownMs)return fail('cooldown');
+    t.lastReact[p]=now;
+    emit(s,{type:'react',team:t.id,player:p,emoji:action.emoji,at:now});
+    return {ok:true};
+  }
+  if(t.done)return fail('team_done');
+  if(action.turnNo!=null&&action.turnNo!==t.turnNo)return fail('stale');
+
+  if(action.type==='respond'){
+    if(!t.pending)return fail('no_proposal');
+    if(t.pending.by===p)return fail('own_proposal');
+    if(typeof action.accept!=='boolean')return fail('malformed');
+    emit(s,{type:'respond',team:t.id,player:p,accept:action.accept,at:now});
+    if(action.accept)return {ok:true,...submit(s,t,now)};
+    // Rejected: the teammate who said "keep going" has to add the next letter.
+    t.stats.rejections++;t.pending=null;t.turn=p;t.mustLetter=true;t.turnNo++;
+    return {ok:true};
+  }
+
+  if(t.pending)return fail('awaiting_response');
+  if(t.turn!==p)return fail('not_your_turn');
+  const advance=()=>{t.turn=(t.turn+1)%t.players.length;t.turnNo++;};
+
+  switch(action.type){
+    case 'letter':{
+      const c=typeof action.letter==='string'?action.letter.toLowerCase():'';
+      if(!/^[a-z]$/.test(c))return fail('bad_letter');
+      if(t.letters.length>=s.cfg.maxLetters)return fail('too_long');
+      t.letters.push({c,by:p});t.mustLetter=false;
+      emit(s,{type:'letter',team:t.id,player:p,at:now});
+      advance();return {ok:true};
+    }
+    case 'pass':{
+      if(t.mustLetter)return fail('must_add_letter');
+      if(t.passes<=0)return fail('no_passes');
+      t.passes--;t.stats.passes++;
+      emit(s,{type:'pass',team:t.id,player:p,at:now});
+      advance();return {ok:true};
+    }
+    case 'undo':{
+      if(t.undos<=0)return fail('no_undos');
+      if(!t.letters.length)return fail('nothing_to_undo');
+      t.letters.pop();t.undos--;t.turnNo++; // the same player then carries on with their turn
+      emit(s,{type:'undo',team:t.id,player:p,at:now});
+      return {ok:true};
+    }
+    case 'propose':{
+      if(t.mustLetter)return fail('must_add_letter');
+      if(t.letters.length<s.cfg.minLetters)return fail('too_short');
+      if(!bothContributed(t))return fail('need_both');
+      t.pending={by:p,word:wordOf(t)};t.stats.proposals++;t.turnNo++;
+      emit(s,{type:'propose',team:t.id,player:p,at:now});
+      return {ok:true};
+    }
+  }
+  return fail('unknown_action');
+}
+
+/* What the current player may do right now (for buttons). */
+function allowed(s,teamId,p){
+  const t=teamOf(s,teamId),no={letter:false,pass:false,undo:false,propose:false,respond:false};
+  if(!t||s.phase!=='playing'||t.done)return no;
+  if(t.pending)return {...no,respond:t.pending.by!==p};
+  if(t.turn!==p)return no;
+  return {letter:t.letters.length<s.cfg.maxLetters,pass:!t.mustLetter&&t.passes>0,undo:t.undos>0&&t.letters.length>0,
+    propose:!t.mustLetter&&t.letters.length>=s.cfg.minLetters&&bothContributed(t),respond:false};
+}
+
+/* ---------- Stand-in players ----------
+   They read the letters so far, keep a word in mind that fits them, and change their mind when a
+   teammate goes somewhere else. They use exactly the same actions as a person. */
+function chooseIntent(catId,options,persona,R){
+  const c=CATEGORIES[catId];
+  const weights=options.map(a=>{
+    const familiar=Math.pow(1+c.rank.get(a)/10,-1.4); // strongly prefer everyday answers
+    const len=Math.max(.25,1+persona.stretch*(a.length-6)/4);
+    return familiar*len;
+  });
+  let r=R()*weights.reduce((x,y)=>x+y,0);
+  for(let i=0;i<options.length;i++){r-=weights[i];if(r<=0)return options[i];}
+  return options[options.length-1];
+}
+
+/* Returns {action, react?} for stand-in `p` on team `teamId`, or null if it has nothing to do. */
+function botAction(s,teamId,p,now){
+  const t=teamOf(s,teamId);
+  if(!t||s.phase!=='playing'||t.done||!t.players[p])return null;
+  const R=s.rand,cfg=s.cfg,cat=s.round.cat,persona=PERSONAS[t.players[p].persona]||PERSONAS.steady;
+  const w=wordOf(t),left=s.round.deadline-now,ext=extensions(cat,w);
+  const valid=w.length>=cfg.minLetters&&isAnswer(cat,w);
+  const mem=t.mem[p]||(t.mem[p]={intent:null,changes:0});
+
+  if(t.pending){
+    if(t.pending.by===p)return null;
+    let accept,react=null;
+    if(valid){accept=!(ext.length&&left>20000&&R()<persona.stretch*.35);if(!accept)react='think';}
+    else if(!ext.length){accept=true;react='oh';}           // nothing fits any more, so take the loss
+    else{accept=R()<.08;react=accept?null:'think';}
+    return {action:{type:'respond',player:p,accept,turnNo:t.turnNo},react};
+  }
+  if(t.turn!==p)return null;
+  const base={player:p,turnNo:t.turnNo};
+  const canPropose=valid&&!t.mustLetter&&bothContributed(t);
+
+  if(canPropose&&(left<cfg.bot.urgentMs||!ext.length))return {action:{...base,type:'propose'}};
+  if(canPropose){
+    let q=persona.submit;if(mem.intent===w)q=Math.min(.97,q+.25);
+    if(R()<q)return {action:{...base,type:'propose'},react:mem.intent===w&&R()<.3?'idea':null};
+  }
+  if(!ext.length){
+    // Dead end: no answer starts like this.
+    if(t.undos>0&&t.letters.length&&R()<.85)return {action:{...base,type:'undo'},react:'oh'};
+    if(!t.mustLetter&&t.letters.length>=cfg.minLetters&&bothContributed(t))return {action:{...base,type:'propose'},react:'shrug'};
+    return {action:{...base,type:'letter',letter:'aeiou'[Math.floor(R()*5)]},react:'shrug'};
+  }
+  let react=null;
+  const keeps=mem.intent&&ext.includes(mem.intent);
+  if(!keeps){
+    if(mem.intent&&w.length){mem.changes++;const r=R();react=r<.3?'think':r<.45?'oh':null;}
+    mem.intent=chooseIntent(cat,ext,persona,R);
+    if(!react&&w.length>=2&&ext.length===1&&R()<.6)react='idea';
+  }else if(w.length&&R()<persona.mistake*cfg.bot.mistakeScale){
+    const alt=ext.filter(a=>a!==mem.intent);
+    if(alt.length){mem.intent=chooseIntent(cat,alt,persona,R);mem.changes++;}
+  }
+  if(!t.mustLetter&&t.passes>0&&w.length&&ext.length>10&&R()<persona.pass)return {action:{...base,type:'pass'},react:'shrug'};
+  const want=mem.intent[w.length],near=SIMILAR[want];
+  if(near&&w.length>=2&&R()<persona.slip*cfg.bot.mistakeScale){
+    const wrong=[...near].find(c=>!fits(cat,w+c));
+    if(wrong)return {action:{...base,type:'letter',letter:wrong},react};
+  }
+  return {action:{...base,type:'letter',letter:want},react};
+}
+const SIMILAR={c:'ks',k:'c',s:'cz',z:'s',i:'ye',y:'i',e:'ai',a:'eo',o:'ua',u:'o',f:'v',v:'f',m:'n',n:'m',l:'ll',r:'rr',t:'tt',p:'pp',g:'j',j:'g'};
+
+/* How long a stand-in waits before acting. Never so long that it runs the clock out by accident. */
+function botDelay(s,teamId,p,now){
+  const t=teamOf(s,teamId),b=s.cfg.bot,persona=PERSONAS[t.players[p].persona]||PERSONAS.steady,R=s.rand;
+  const d=t.pending?between(R,b.respondMinMs,b.respondMaxMs):between(R,b.thinkMinMs,b.thinkMaxMs)*persona.think;
+  const left=s.round?s.round.deadline-now:Infinity;
+  return Math.max(120,Math.min(d,left-b.safetyMs));
+}
+
+/* Teams by score; ties share a place. */
+function standings(s){
+  const list=s.teams.map((t,i)=>({id:t.id,name:t.name,score:t.score,valid:t.stats.valid,i})).sort((a,b)=>b.score-a.score||b.valid-a.valid||a.i-b.i);
+  list.forEach((r,i)=>r.rank=i&&list[i-1].score===r.score&&list[i-1].valid===r.valid?list[i-1].rank:i+1);
+  return list;
+}
+
+return {CONFIG,REACTIONS,PERSONAS,CATEGORIES,norm,isAnswer,extensions,fits,score,seeded,newMatch,startRound,tick,act,allowed,
+  botAction,botDelay,standings,wordOf,bothContributed,teamOf};
+})();
+if(typeof module!=='undefined')module.exports=LW;
+/* LW-ENGINE-END */
+
+/* Letter Wars, Phase 1 prototype: you and a stand-in teammate spell one answer a letter at a time,
+   against stand-in teams. Everything runs in the page; the rules live in LW (above), so the same
+   engine can move to the server for real multiplayer later.
+   Playtest settings come from the URL, e.g. ?round=45&teams=6&bot=0.5&retry=1&seed=42&debug
+   (debug logs every engine event to the console and shows the stand-ins' intended words; debug=quiet hides that panel). */
+
+/* ---------- Settings ---------- */
+const Q=new URLSearchParams(location.search);
+const qn=(k,d,lo,hi)=>{const v=Number(Q.get(k));return Q.has(k)&&Q.get(k)!==''&&Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d;};
+const DEBUG=Q.has('debug'),DEBUG_PANEL=DEBUG&&Q.get('debug')!=='quiet';
+const SETTINGS={
+  config:{rounds:Math.round(qn('rounds',5,1,10)),roundSeconds:qn('round',60,10,300),passes:Math.round(qn('passes',3,0,10)),
+    undos:Math.round(qn('undos',1,0,5)),retryOnInvalid:Q.get('retry')==='1'},
+  teams:Math.round(qn('teams',4,2,12)),
+  botPace:qn('bot',1,.1,5),   // multiplies every stand-in delay (smaller is faster)
+  opponentPace:1.5,           // other teams think a little slower than your teammate
+  catchUp:.3,                 // once your team is done, the other teams hurry up
+  revealMs:2400,
+};
+const MATES=['Milo','Priya','Sam','Jules','Kai','Nora','Theo','Ava','Ravi','Zoe','Leo','Isla','Omar','Maya','Finn','Ada','Remi','Tess','Noah','Lena','Ezra','Iris','Joel','Mina'];
+const TEAM_NAMES=['Team Comet','Alpha Bets','The Quills','Team Nova','The Inkwells','Team Pixel','The Wordsmiths','Team Echo','Spellbound','Team Orbit','Type Cast','The Vowels'];
+const ME='me';
+const REACT_KEYS=Object.keys(LW.REACTIONS);
+const val=c=>LW.CONFIG.letterValues[c]||0;
+
+const defaultStats={matches:0,wins:0,best:0,valid:0,rounds:0};
+let stats={...defaultStats,...readJSON(K('stats'),{})};
+const saveStats=()=>writeJSON(K('stats'),stats);
+
+let state=null,mate=null,staged='',armUntil=0,flash=null,shownEnd=-1,pumpId=null,revealId=null,lastSec=null;
+const botTimers=new Map();
+const now=()=>performance.now();
+const myTeam=()=>LW.teamOf(state,ME);
+const playing=()=>state&&state.phase==='playing'&&document.body.classList.contains('playing');
+
+function debug(...a){if(DEBUG)console.debug('[letter-wars]',...a);}
+let seenEvents=0;
+function flushEvents(){if(!state)return;for(;seenEvents<state.events.length;seenEvents++)debug(state.events[seenEvents]);}
+
+/* ---------- Match set-up ---------- */
+function newMatch(){
+  stopTimers();
+  const seed=Q.has('seed')?Number(Q.get('seed'))>>>0:(Math.random()*2**32)>>>0;
+  const names=shuffle(MATES),teamNames=shuffle(TEAM_NAMES),personas=Object.keys(LW.PERSONAS);
+  mate={id:'mate',name:names[0],bot:true,persona:pick(['steady','decisive','hesitant'])};
+  const teams=[{id:ME,name:`You & ${mate.name}`,players:[{id:'you',name:'You',bot:false},mate]}];
+  for(let i=1;i<SETTINGS.teams;i++)teams.push({id:'t'+i,name:teamNames[(i-1)%teamNames.length],
+    players:[0,1].map(j=>({id:`t${i}p${j}`,name:names[(i*2-1+j)%names.length],bot:true,persona:pick(personas)}))});
+  state=LW.newMatch({seed,config:SETTINGS.config,teams,avoid:readJSON(K('lastCats'),[])});
+  writeJSON(K('lastCats'),state.categories);
+  seenEvents=0;shownEnd=-1;
+  if(DEBUG){window.LW_STATE=state;window.LW=LW;}
+  debug('match',{seed,categories:state.categories,mate:mate.persona});
+  track('lw_match_start',{teams:teams.length,rounds:state.cfg.rounds,round_seconds:state.cfg.roundSeconds});
+  showReveal();
+}
+function stopTimers(){
+  clearInterval(pumpId);pumpId=null;clearTimeout(revealId);
+  for(const t of botTimers.values())clearTimeout(t.h);botTimers.clear();
+}
+
+/* ---------- Screens ---------- */
+function showStart(){
+  stopTimers();
+  render(`<section class="card">
+    <p class="kicker">Prototype · spell it together</p>
+    <h1>Letter Wars</h1>
+    <p class="lead">You and your teammate build one answer, <strong>one letter each</strong>, turn by turn. No talking. Can you work out what they’re spelling?</p>
+    <div class="example" aria-label="Example: TIGER, spelt by you and your teammate">
+      <small>Animals</small>
+      <span class="tiles lw-tiles">${[...'tiger'].map((c,i)=>`<span class="tile ${i%2?'p mate':'lime you'}">${U(c)}<sup>${val(c)}</sup></span>`).join('')}</span>
+      <span class="legend"><span class="key-you">You</span><span class="key-mate">Teammate</span></span>
+    </div>
+    <button class="btn" id="startBtn" type="button">Start a match</button>
+    <button class="link" id="howBtn" type="button">How to play</button>
+    ${stats.matches?pills([['Matches',stats.matches],['Wins',stats.wins],['Best score',stats.best],['Right answers',`${stats.valid}/${stats.rounds}`]]):''}
+    <p class="source">🤖 <b>Stand-in player:</b> a computer-controlled player who fills empty spaces so matches can start without waiting. Everyone in this prototype except you is a stand-in.</p>
+  </section>`);
+  $('startBtn').onclick=newMatch;
+  $('howBtn').onclick=()=>Guide.open('start_screen');
+}
+
+function showReveal(){
+  const i=state.roundIndex+1,cat=LW.CATEGORIES[state.categories[i]],first=(i+0)%2===0;
+  render(`<section class="card reveal">
+    <p class="kicker">Round ${i+1} of ${state.cfg.rounds}</p>
+    <div class="cat-emoji" aria-hidden="true">${cat.emoji}</div>
+    <h1>${esc(cat.name)}</h1>
+    <p class="lead">${first?'<strong>You</strong> go first.':`<strong>${esc(mate.name)}</strong> goes first.`} One letter each, then agree to submit.</p>
+    <div class="reveal-bar"><span style="animation-duration:${SETTINGS.revealMs}ms"></span></div>
+  </section>`);
+  revealId=setTimeout(()=>{LW.startRound(state,now());flushEvents();showPlay();},SETTINGS.revealMs);
+}
+
+const KB_ROWS=['qwertyuiop','asdfghjkl','zxcvbnm'];
+function showPlay(){
+  const cat=LW.CATEGORIES[state.round.cat],i=state.roundIndex;
+  staged='';armUntil=0;flash=null;lastSec=null;
+  render(`<div class="play lw">
+    <div class="hud">
+      <div class="stat"><small>Round</small><b>${i+1}/${state.cfg.rounds}</b></div>
+      <div class="stat" id="timeStat"><small>Time</small><b id="timeLeft">${state.cfg.roundSeconds}</b></div>
+      <div class="stat" title="Passes left for your team this match"><small>Passes</small><b id="passLeft"></b></div>
+      <div class="stat points"><small>Score</small><b id="myScore"></b></div>
+    </div>
+    <div class="timer" aria-hidden="true"><span id="timerBar"></span></div>
+    <div class="cat-banner"><span aria-hidden="true">${cat.emoji}</span> <b>${esc(cat.name)}</b></div>
+    <section class="panel team" aria-label="Your team">
+      <div class="duo">
+        <div class="who" id="who0"><span class="ava" aria-hidden="true">🙂</span><span class="nm">You</span><span class="turn-tag"></span><span class="bubble" id="bub0" aria-hidden="true"></span></div>
+        <div class="who mate" id="who1" title="Stand-in player: a computer-controlled player who fills empty spaces so matches can start without waiting."><span class="ava" aria-hidden="true">🤖</span><span class="nm">${esc(mate.name)}</span><span class="turn-tag"></span><span class="bubble" id="bub1" aria-hidden="true"></span></div>
+      </div>
+      <div class="word" id="word"></div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+    <div class="ask-box" id="askBox" hidden>
+      <p id="askText"></p>
+      <div class="ask-btns"><button class="btn" id="yesBtn" type="button">✓ Submit it <kbd>Y</kbd></button><button class="btn secondary" id="noBtn" type="button">✕ Keep going <kbd>N</kbd></button></div>
+    </div>
+    <div class="controls" id="controls">
+      <div class="kb" id="kb">${KB_ROWS.map((r,ri)=>`<div class="kb-row">${ri===2?'<button class="key wide" type="button" data-k="back" aria-label="Clear letter">⌫</button>':''}${[...r].map(c=>`<button class="key" type="button" data-k="${c}">${U(c)}</button>`).join('')}${ri===2?'<button class="key wide enter" type="button" data-k="enter">Add</button>':''}</div>`).join('')}</div>
+      <div class="acts">
+        <button class="chip-btn" id="passBtn" type="button">Pass <small id="passN"></small></button>
+        <button class="chip-btn" id="undoBtn" type="button">↶ Undo <small id="undoN"></small></button>
+        <button class="chip-btn submit" id="submitBtn" type="button">✓ Submit<span class="w"> word</span></button>
+      </div>
+    </div>
+    <div class="reacts" role="group" aria-label="React to your teammate">${REACT_KEYS.map(k=>`<button class="react" type="button" data-r="${k}" title="${LW.REACTIONS[k].label}" aria-label="${LW.REACTIONS[k].label}">${LW.REACTIONS[k].emoji}</button>`).join('')}</div>
+    <section class="panel scroll board" aria-label="Leaderboard"><p class="list-title"><span>Leaderboard</span><span>🤖 = stand-in</span></p><ol class="rows" id="board"></ol></section>
+    ${DEBUG_PANEL?'<pre class="dbg" id="dbg"></pre>':''}
+  </div>`,true);
+  const kb=$('kb');
+  kb.addEventListener('mousedown',e=>e.preventDefault()); // keep focus off the keys so Enter stays a game key
+  kb.onclick=e=>{const k=e.target.closest('.key')?.dataset.k;if(!k)return;
+    if(k==='back'){staged='';update();}else if(k==='enter')commit();else stage(k);};
+  $('passBtn').onclick=()=>doAct({type:'pass'});
+  $('undoBtn').onclick=()=>doAct({type:'undo'});
+  $('submitBtn').onclick=()=>propose();
+  $('yesBtn').onclick=()=>respond(true);
+  $('noBtn').onclick=()=>respond(false);
+  document.querySelector('.reacts').onclick=e=>{const r=e.target.closest('.react')?.dataset.r;if(r)react(r);};
+  pumpId=setInterval(pump,100);
+  update();schedule();
+}
+
+/* ---------- Turn helpers ---------- */
+const ERRORS={
+  need_both:()=>`${mate.name} has to add a letter before you can submit.`,
+  too_short:()=>'Add at least two letters first.',
+  must_add_letter:()=>'You said keep going, so add the next letter.',
+  no_passes:()=>'Your team has no passes left this match.',
+  no_undos:()=>'You’ve used your undo this match.',
+  nothing_to_undo:()=>'There’s nothing to undo yet.',
+  not_your_turn:()=>`It’s ${mate.name}’s turn.`,
+  awaiting_response:()=>'Waiting for an answer about submitting.',
+  too_long:()=>'That’s as long as a word can get. Time to submit.',
+};
+function say(text,kind='warn',ms=2200){flash={text,kind,until:now()+ms};update();}
+function doAct(a){
+  if(!playing())return {ok:false};
+  const t=myTeam();
+  const r=LW.act(state,ME,{...a,player:0,turnNo:t.turnNo},now());
+  flushEvents();
+  if(!r.ok){if(ERRORS[r.error]){say(ERRORS[r.error]());Sound.play('no');}onChange();return r;}
+  if(a.type==='letter'){staged='';Sound.play('tick');}
+  if(a.type==='pass'){track('lw_pass',{round:state.roundIndex+1});say(`You passed. ${mate.name}’s turn.`,'',1800);}
+  if(a.type==='undo'){track('lw_undo',{round:state.roundIndex+1});say('Last letter taken back. Still your turn.','',1800);}
+  if(a.type==='propose'){Sound.play('coin');}
+  if(a.type==='respond'){track('lw_proposal',{by:'teammate',accepted:a.accept,valid:a.accept?!!r.valid:null});
+    if(!a.accept)say('Keep going: you add the next letter.','',2200);}
+  if(r.valid!==undefined)resultSound(r);
+  armUntil=0;onChange();
+  return r;
+}
+function resultSound(r){Sound.play(r.valid?'win':'fail');}
+function stage(c){
+  if(!playing())return;
+  const can=LW.allowed(state,ME,0);
+  if(!can.letter){const t=myTeam();if(!t.done&&!t.pending)say(ERRORS.not_your_turn(),'warn',1400);return;}
+  staged=c;armUntil=0;update();
+}
+function commit(){if(staged)doAct({type:'letter',letter:staged});}
+function propose(){
+  const r=doAct({type:'propose'});
+  if(r.ok){
+    // The stand-in decides after a short think (see schedule()).
+    say(`Asked ${mate.name} to submit ${U(LW.wordOf(myTeam()))}…`,'',3000);
+  }
+}
+function respond(accept){const t=myTeam();if(t.pending&&t.pending.by!==0)doAct({type:'respond',accept});}
+function react(k){
+  if(!playing())return;
+  const r=LW.act(state,ME,{type:'react',player:0,emoji:k},now());
+  if(!r.ok)return;
+  bubble(0,k);track('lw_reaction',{reaction:k,by:'you'});
+  // The teammate sometimes answers back.
+  const reply={shrug:'idea',think:'think',idea:'nice',oh:'oh',nice:'nice'}[k];
+  if(Math.random()<.45)setTimeout(()=>{if(!playing())return;const x=LW.act(state,ME,{type:'react',player:1,emoji:reply},now());if(x.ok)bubble(1,reply);},700+Math.random()*900);
+  update();
+}
+function bubble(p,k){
+  const el=$('bub'+p);if(!el)return;
+  el.textContent=LW.REACTIONS[k].emoji;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1700);
+}
+
+/* Physical keyboard: letter, then Enter to add. Enter with no letter asks to submit (press twice). */
+document.addEventListener('keydown',e=>{
+  if(!playing()||$('guide').open||e.metaKey||e.ctrlKey||e.altKey)return;
+  const t=myTeam(),k=e.key,a=document.activeElement;
+  if(k==='Enter'&&a&&a.tagName==='BUTTON'&&a.matches(':focus-visible'))return; // let a focused button work
+  if(t.pending&&t.pending.by!==0){
+    if(k==='y'||k==='Y'){e.preventDefault();respond(true);}
+    else if(k==='n'||k==='N'){e.preventDefault();respond(false);}
+    return;
+  }
+  if(/^[a-zA-Z]$/.test(k)){e.preventDefault();stage(k.toLowerCase());return;}
+  if(k==='Backspace'||k==='Escape'){if(staged){e.preventDefault();staged='';update();}return;}
+  if(k==='Enter'){
+    e.preventDefault();if(e.repeat)return;
+    if(staged)return commit();
+    const can=LW.allowed(state,ME,0);
+    if(!can.propose){
+      if(can.letter)say(t.letters.length>=state.cfg.minLetters&&!LW.bothContributed(t)?ERRORS.need_both():'Type a letter, then press Enter to add it.','',2000);
+      return;
+    }
+    if(now()<armUntil){armUntil=0;propose();}
+    else{armUntil=now()+2500;say(`Press Enter again to submit ${U(LW.wordOf(t))}.`,'',2500);}
+  }
+});
+
+/* ---------- Stand-ins ---------- */
+function schedule(){
+  if(!state||state.phase!=='playing')return;
+  const mine=myTeam();
+  for(const t of state.teams)t.players.forEach((pl,p)=>{
+    if(!pl.bot)return;
+    const id=t.id+':'+p,cur=botTimers.get(id);
+    const need=!t.done&&(t.pending?t.pending.by!==p:t.turn===p);
+    if(!need){if(cur){clearTimeout(cur.h);botTimers.delete(id);}return;}
+    const key=state.roundIndex+':'+t.turnNo+':'+(t.id!==ME&&mine.done?'hurry':'');
+    if(cur&&cur.key===key)return;
+    if(cur)clearTimeout(cur.h);
+    let pace=SETTINGS.botPace*(t.id===ME?1:SETTINGS.opponentPace);
+    if(t.id!==ME&&mine.done)pace*=SETTINGS.catchUp;
+    const left=state.round.deadline-now();
+    const d=Math.max(80,Math.min(LW.botDelay(state,t.id,p,now())*pace,left-state.cfg.bot.safetyMs));
+    botTimers.set(id,{key,h:setTimeout(()=>botMove(t.id,p,key),d)});
+  });
+}
+function botMove(tid,p,key){
+  const cur=botTimers.get(tid+':'+p);
+  if(!cur||cur.key!==key||!state||state.phase!=='playing')return;
+  botTimers.delete(tid+':'+p);
+  const r=LW.botAction(state,tid,p,now());
+  if(r){
+    const before=LW.wordOf(LW.teamOf(state,tid));
+    const res=LW.act(state,tid,r.action,now());
+    if(res.ok&&tid===ME)narrate(r.action,res,before);
+    if(res.ok&&r.react){const x=LW.act(state,tid,{type:'react',player:p,emoji:r.react},now());if(x.ok&&tid===ME)bubble(1,r.react);}
+    flushEvents();
+  }
+  onChange();
+}
+function narrate(a,res,before){
+  const n=mate.name;
+  if(a.type==='letter'){Sound.play('tick');flash=null;}
+  if(a.type==='pass')say(`${n} passed. Your turn.`,'',2000);
+  if(a.type==='undo')say(`${n} took back ${U(before.slice(-1))}.`,'',2000);
+  if(a.type==='propose')Sound.play('coin');
+  if(a.type==='respond'){
+    track('lw_proposal',{by:'you',accepted:a.accept,valid:a.accept?!!res.valid:null});
+    if(a.accept)resultSound(res);
+    else{say(`${n} says keep going, and adds the next letter.`,'',2400);Sound.play('no');}
+  }
+}
+
+/* ---------- Loop and drawing ---------- */
+function pump(){
+  if(!state||state.phase!=='playing')return;
+  if(LW.tick(state,now())){flushEvents();onChange();return;}
+  clock();schedule();
+}
+function onChange(){
+  if(!state)return;
+  if(state.phase!=='playing'&&shownEnd!==state.roundIndex){
+    shownEnd=state.roundIndex;
+    clearInterval(pumpId);pumpId=null;for(const t of botTimers.values())clearTimeout(t.h);botTimers.clear();
+    const r=myTeam().result;
+    if(r.reason==='timeout')Sound.play('fail');
+    recordRound();
+    update();
+    setTimeout(showRoundResult,1100);
+    return;
+  }
+  if(state.phase==='playing'){update();schedule();}
+}
+function clock(){
+  const left=Math.max(0,state.round.deadline-now()),sec=Math.ceil(left/1000);
+  const el=$('timeLeft');if(!el)return;
+  el.textContent=sec;
+  $('timerBar').style.width=(left/(state.cfg.roundSeconds*10))+'%';
+  const low=sec<=10;
+  $('timeStat').classList.toggle('bad',low);$('timerBar').classList.toggle('low',low);
+  if(low&&sec!==lastSec&&sec>0&&!myTeam().done)Sound.play('tick');
+  lastSec=sec;
+  if(flash&&now()>flash.until){flash=null;update();}
+}
+
+function wordTiles(t,{cursor=false,stagedLetter=''}={}){
+  const n=t.letters.length+(stagedLetter||cursor?1:0);
+  const size=Math.max(22,Math.min(44,Math.floor((290-5*(Math.max(n,6)-1))/Math.max(n,6))));
+  const tiles=t.letters.map(l=>`<span class="tile ${l.by===0?'lime you':'p mate'}">${U(l.c)}<sup>${val(l.c)}</sup></span>`);
+  if(stagedLetter)tiles.push(`<span class="tile staged">${U(stagedLetter)}<sup>${val(stagedLetter)}</sup></span>`);
+  else if(cursor)tiles.push('<span class="tile empty cursor" aria-hidden="true"></span>');
+  if(!tiles.length)return '<p class="word-empty">No letters yet</p>';
+  return `<span class="tiles lw-tiles" style="--t:${size}px">${tiles.join('')}</span>`;
+}
+function statusFor(t,can){
+  const n=esc(mate.name);
+  if(t.done){
+    const r=t.result;
+    if(r.reason==='valid')return [`✓ ${U(r.word)} is right! +${r.points}`,'yes'];
+    if(r.reason==='timeout')return ['⏱ Time’s up.','no'];
+    return [`✕ ${U(r.word)} isn’t on the ${LW.CATEGORIES[state.round.cat].name} list.`,'no'];
+  }
+  if(t.pending)return t.pending.by===0?[`Waiting for ${n} to agree…`,'']:[`${n} wants to submit this.`,'warn'];
+  if(can.letter)return [t.mustLetter?'Your turn: add the next letter.':t.letters.length?'Your turn: add a letter, or submit.':'Your turn: start the word.',''];
+  return [`${n} is thinking…`,''];
+}
+function update(){
+  if(!state||!$('word'))return;
+  const t=myTeam(),can=LW.allowed(state,ME,0),mineTurn=can.letter;
+  if(!mineTurn)staged='';
+  $('word').innerHTML=wordTiles(t,{cursor:mineTurn,stagedLetter:staged});
+  const [text,kind]=flash&&now()<flash.until?[flash.text,flash.kind]:statusFor(t,can);
+  setStatus(text,kind);
+  $('who0').classList.toggle('on',!t.done&&(t.pending?t.pending.by===1:t.turn===0));
+  $('who1').classList.toggle('on',!t.done&&(t.pending?t.pending.by===0:t.turn===1));
+  $('who0').querySelector('.turn-tag').textContent=t.done?'Done':t.pending&&t.pending.by===1?'Your call':t.turn===0&&!t.pending?'Your turn':'Waiting';
+  $('who1').querySelector('.turn-tag').textContent=t.done?'Done':t.pending&&t.pending.by===0?'Deciding…':t.turn===1&&!t.pending?'Thinking…':'Waiting';
+  $('passLeft').textContent=t.passes;$('passN').textContent=`(${t.passes})`;$('undoN').textContent=`(${t.undos})`;
+  $('myScore').textContent=t.score;
+  $('passBtn').disabled=!can.pass;$('undoBtn').disabled=!can.undo;$('submitBtn').disabled=!can.propose;
+  $('kb').classList.toggle('off',!mineTurn);
+  $('kb').querySelectorAll('.key').forEach(b=>{b.disabled=!mineTurn&&b.dataset.k!=='back';b.classList.toggle('on',b.dataset.k===staged);});
+  const enter=$('kb').querySelector('[data-k="enter"]');enter.disabled=!staged;
+  const asking=t.pending&&t.pending.by!==0&&!t.done;
+  $('askBox').hidden=!asking;$('controls').hidden=asking;
+  if(asking)$('askText').innerHTML=`<b>${esc(mate.name)}</b> wants to submit <b>${U(t.pending.word)}</b> (${LW.score(t.pending.word,state.cfg)} points if it’s right).`;
+  const cool=(t.lastReact[0]??-1e9)+state.cfg.reactionCooldownMs-now();
+  document.querySelectorAll('.react').forEach(b=>b.disabled=cool>0);
+  if(cool>0)setTimeout(()=>{if(playing())document.querySelectorAll('.react').forEach(b=>b.disabled=false);},cool+20);
+  board();clock();
+  if($('dbg'))$('dbg').textContent=state.teams.map(x=>`${x.name.padEnd(16)} ${LW.wordOf(x).padEnd(12)} turn:${x.turn} ${x.pending?'pending':''} ${x.done?'done':''} intents:${Object.values(x.mem).map(m=>m.intent).join(',')} [${x.players.map(p=>p.persona||'human').join('/')}]`).join('\n');
+}
+function roundCell(t){
+  if(t.done){const r=t.result;return r.valid?`<span class="ok">✓ +${r.points}</span>`:`<span class="bad">${r.reason==='timeout'?'⏱':'✕'} 0</span>`;}
+  const n=t.letters.length;
+  return `<span class="dots" aria-label="${plural(n,'letter')}">${n?'●'.repeat(Math.min(n,10)):'…'}</span>`;
+}
+function board(){
+  const el=$('board');if(!el)return;
+  el.innerHTML=LW.standings(state).map(r=>{const t=LW.teamOf(state,r.id);
+    return `<li class="${t.id===ME?'me':''}"><span class="rk">${r.rank}</span><span class="tn">${t.id===ME?'':'🤖 '}${esc(t.name)}</span>${roundCell(t)}<b>${t.score}</b></li>`;}).join('');
+}
+
+/* ---------- Results ---------- */
+function recordRound(){
+  const t=myTeam(),r=t.result;
+  stats.rounds++;if(r.valid)stats.valid++;saveStats();
+  track('lw_round_end',{round:state.roundIndex+1,result:r.valid?'valid':r.reason==='timeout'?'timeout':'invalid',letters:r.word.length,
+    seconds:Math.round((now()-state.round.startedAt)/1000),passes_left:t.passes,proposals:t.stats.proposals,rejections:t.stats.rejections,
+    teammate_changes:t.mem[1]?.changes||0});
+}
+function resultBoard(h){
+  return `<ol class="rows final">${LW.standings(state).map(r=>{const t=LW.teamOf(state,r.id),x=h&&h.results.find(y=>y.team===r.id);
+    const word=x?(x.word?U(x.word):'—'):'';
+    return `<li class="${t.id===ME?'me':''}"><span class="rk">${r.rank}</span><span class="tn">${t.id===ME?'':'🤖 '}${esc(t.name)}${x?`<small class="${x.valid?'ok':'bad'}">${x.valid?'✓':x.reason==='timeout'?'⏱':'✕'} ${word}${x.valid?` +${x.points}`:''}</small>`:''}</span><b>${t.score}</b></li>`;}).join('')}</ol>`;
+}
+function showRoundResult(){
+  if(!state)return;
+  const h=state.history[state.history.length-1],mine=h.results.find(r=>r.team===ME),cat=LW.CATEGORIES[h.cat];
+  const intent=mine.intents[1],last=state.phase==='matchOver';
+  const title=mine.valid?pick(['Nailed it!','Same wavelength!','Mind readers!']):mine.reason==='timeout'?'Out of time':'Not on the list';
+  const mateLine=intent?(intent===mine.word?`${esc(mate.name)} was spelling ${U(intent)} too. 🎉`:`${esc(mate.name)} was spelling <b>${U(intent)}</b>.`):'';
+  render(`<section class="card">
+    <p class="kicker">Round ${h.index+1} of ${state.cfg.rounds} · ${esc(cat.name)}</p>
+    <h1>${title}</h1>
+    <div class="answer-box ${mine.valid?'':'miss'}">${mine.word?wordTiles(myTeam()):'No word'}
+      <small>${mine.valid?`+${mine.points} points`:mine.reason==='timeout'?'The timer ran out before you submitted.':`${U(mine.word)} isn’t on the ${esc(cat.name)} list. No points this round.`}</small></div>
+    ${mateLine?`<p class="lead">${mateLine}</p>`:''}
+    <p class="label">Standings</p>
+    ${resultBoard(h)}
+    <button class="btn" id="nextBtn" type="button">${last?'See final results':'Next round →'}</button>
+  </section>`);
+  $('nextBtn').onclick=()=>last?showMatchEnd():showReveal();
+  $('nextBtn').focus();
+}
+function showMatchEnd(){
+  stopTimers();
+  const st=LW.standings(state),mine=st.find(r=>r.id===ME),t=myTeam(),n=state.teams.length;
+  const won=mine.rank===1;
+  stats.matches++;if(won)stats.wins++;stats.best=Math.max(stats.best,t.score);saveStats();
+  track('lw_match_end',{rank:mine.rank,teams:n,score:t.score,valid_rounds:t.stats.valid,passes_used:t.stats.passes});
+  const ord=r=>r+(r%10===1&&r%100!==11?'st':r%10===2&&r%100!==12?'nd':r%10===3&&r%100!==13?'rd':'th');
+  render(`<section class="card">
+    <p class="kicker">Match over</p>
+    <h1>${won?(st.filter(r=>r.rank===1).length>1?'A tie for first!':'Your team wins! 🏆'):`You finished ${ord(mine.rank)} of ${n}`}</h1>
+    <div class="award">${t.score}</div>
+    <p class="lead">${plural(t.stats.valid,'right answer')} out of ${state.cfg.rounds}, with ${esc(mate.name)}.</p>
+    <div class="rounds">${state.history.map(h=>{const r=h.results.find(x=>x.team===ME),c=LW.CATEGORIES[h.cat];
+      return `<div class="${r.valid?'ok':'bad'}"><span>${c.emoji} ${esc(c.name)}</span><b>${r.valid?'✓':r.reason==='timeout'?'⏱':'✕'} ${r.word?U(r.word):'—'}</b><i>${r.valid?'+'+r.points:'0'}</i></div>`;}).join('')}</div>
+    <p class="label">Final standings</p>
+    ${resultBoard(null)}
+    <button class="btn" id="againBtn" type="button">Play again</button>
+    <button class="btn secondary" id="homeBtn" type="button">Back</button>
+  </section>`);
+  $('againBtn').onclick=()=>{track('lw_play_again',{rank:mine.rank});newMatch();};
+  $('homeBtn').onclick=showStart;
+  $('againBtn').focus();
+}
+
+showStart();
+
+if(Guide.firstVisit)Guide.open('first_visit');
+})();
+</script>
+</body>
+</html>

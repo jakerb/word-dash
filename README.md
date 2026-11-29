@@ -18,6 +18,7 @@
 | Word Battle | `word-battle/` | https://word-dash.site/word-battle/ |
 | Overlap | `overlap/` | https://word-dash.site/overlap/ |
 | Blackout | `blackout/` | https://word-dash.site/blackout/ |
+| Letter Wars (prototype, not on the homepage) | `letter-wars/` | https://word-dash.site/letter-wars/ |
 
 To add a game: create a new subfolder with its own `index.html` (use relative paths), then add a card for it to the list in the root `index.html`. If the game uses a service worker, register it with a scope limited to its folder and give its caches a unique name prefix.
 
@@ -197,3 +198,61 @@ Each game pushes events to the existing GTM `dataLayer` (`GTM-NL6R6X24`). No wor
 3. Create a **GA4 Event** tag with Event Name `{{Event}}`, add those variables as event parameters, and fire it on the trigger.
 4. In GA4, register the parameters you want to report on as custom dimensions (or metrics for `score`, `attempts` and `active_duration_ms`).
 5. Check it in GTM Preview and GA4 DebugView.
+
+---
+
+## Letter Wars (Phase 1 prototype)
+
+Letter Wars comes from `docs/letter-wars-scope.md` (outside the site folder). This is **Phase 1 only**: a playable experiment to find out whether spelling one answer with a teammate, a letter each, is fun enough to build further. It's live at [/letter-wars/](https://word-dash.site/letter-wars/) but deliberately **not on the homepage**, and the page has `noindex`. Phase 2 needs explicit approval.
+
+### How it plays
+
+- You and a stand-in teammate (🤖, computer-controlled) against three stand-in teams. Five rounds of 60 seconds, each with a category (Animals, Musical Instruments, Monsters, Fruit, Vegetables, Countries, Sports, Jobs, Clothing, Parts of the Body). Categories you played last match are avoided.
+- Turns alternate, one letter each, from the full alphabet. On a turn you can **add a letter** (type it and press Enter, or tap it and then **Add**), **pass**, **undo** or **ask to submit**.
+- **Submitting** needs a letter from both teammates and the teammate's agreement. If the teammate says keep going, **they** add the next letter (they can't pass or submit first). With a keyboard, Enter on an empty turn asks "press Enter again to submit", so a stray double Enter can't submit.
+- **Passes:** 3 per match, shared by the team. **Undo** (the one Phase 1 power-up): take back the last letter once per match; it's still your turn afterwards.
+- **Scoring:** letter values like a tile game (A = 1 … Q, Z = 10) plus 2 for the 5th letter and each one after. A word that isn't on the category's list scores 0, and so does running out of time, even with a right word on the board. No speed bonus.
+- **Reactions** 🤷 🤔 💡 😱 🎉 never cost a turn and have a 3-second cooldown. The teammate reacts when it changes its mind, gets it, or hits a dead end.
+- **Stand-ins** use the same rules and actions as you. Each keeps a word in mind that fits the letters so far, prefers everyday answers, and switches when you go elsewhere. They sometimes misread you (switch to another word that still fits) or misspell believably (C for K, I for Y), and they never wait so long that the clock runs out. Opponent teams think a little slower than your teammate, and hurry once your team is done so you aren't left waiting.
+- A refresh starts a new match: a timed match against live stand-ins isn't resumed.
+
+### Code and tests
+
+- The page is built like the ten solo games, with one addition: the rules live in a separate engine (between `LW-ENGINE-START` and `LW-ENGINE-END` in `letter-wars/index.html`). It's pure and deterministic, with no DOM, timers or network: time is passed in and randomness is seeded. It holds the match state, the actions (`letter`, `pass`, `undo`, `propose`, `respond`, `react`), the curated category answers and the stand-in logic, so it can move to a server for real multiplayer later.
+- Every action carries the turn number it was made on, so double clicks, double Enter and late stand-in moves are refused as stale rather than applied twice.
+- **Tests:** `node --test tests/` (Node 18 or later). They load the engine straight from `letter-wars/index.html` and cover scoring, category matching, turn order, stale and malformed actions, the both-teammates rule, passes, undo, proposals and rejections, deadlines, reactions, the stand-ins adapting, and 200+ simulated stand-in-only matches that must all finish.
+- Category answers are single words, generous on purpose (accepting both spellings, and some plurals like TEETH). Answers are checked in the browser in Phase 1; the scope wants that on the server once real players compete.
+
+### Playtest settings
+
+Add these to the URL, for example `/letter-wars/?round=45&teams=6`:
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `round` | 60 | Seconds per round (10–300) |
+| `rounds` | 5 | Rounds per match |
+| `teams` | 4 | Teams in the match, including yours (2–12) |
+| `passes` | 3 | Passes per team per match |
+| `undos` | 1 | Undos per team per match |
+| `bot` | 1 | Stand-in thinking time multiplier (0.5 = twice as fast) |
+| `retry` | off | `retry=1`: a wrong answer clears the word and the round carries on |
+| `seed` | random | Replays the same categories and stand-in choices |
+| `debug` | off | Logs every engine event to the console and shows what each stand-in is spelling; `debug=quiet` logs without the panel |
+
+### Analytics
+
+Events go to the same GTM `dataLayer`, with `game_id: "letter-wars"`. No words or answers are sent.
+
+| Event | When | Extra parameters |
+| --- | --- | --- |
+| `lw_match_start` | A match starts | `teams`, `rounds`, `round_seconds` |
+| `lw_round_end` | A round ends | `round`, `result` (`valid`, `invalid`, `timeout`), `letters`, `seconds`, `passes_left`, `proposals`, `rejections`, `teammate_changes` |
+| `lw_proposal` | A submit request is answered | `by` (`you` or `teammate`), `accepted`, `valid` |
+| `lw_pass`, `lw_undo` | You pass or undo | `round` |
+| `lw_reaction` | You send a reaction | `reaction` |
+| `lw_match_end` | The match ends | `rank`, `teams`, `score`, `valid_rounds`, `passes_used` |
+| `lw_play_again` | Play again is pressed | `rank` |
+
+### Not in Phase 1
+
+Real two-player play, matchmaking, joining live matches, reconnection, accounts, rankings, invites, other power-ups, free-text notes, game modes and server-side answer checking. These are Phases 2–6 in the scope.
